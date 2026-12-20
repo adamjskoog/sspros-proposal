@@ -29,3 +29,4 @@ li { margin:.7rem 0; }
   .eyebrow { font-size:10pt; } .fine { font-size:10.5pt; } .lead { font-size:14pt; }
   .ask,.note { padding:12pt; margin:12pt 0; }
 }
+.todo { background:#fff2a8; color:#6b3a00; padding:0 .2em; }
