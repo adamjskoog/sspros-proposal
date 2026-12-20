@@ -1,0 +1,25 @@
+{
+  "contract": "../dashboard-redesign-plan.md, sections 2–7 and 12; this evidence covers the separate design concept only",
+  "targetViewports": ["320x740", "390x844", "768x1024", "1024x768", "1440x1000"],
+  "accessibility": {
+    "status": "untested",
+    "evidence": "Static label/ID checks and seven primary color contrast calculations passed. Keyboard, screen-reader, focus, zoom, and rendered contrast review remain untested because Chromium launch returned spawn EPERM."
+  },
+  "responsive": {
+    "status": "untested",
+    "evidence": "Responsive CSS and modal placement are authored. No browser rendering or viewport screenshots were possible."
+  },
+  "contentStates": {
+    "loading": { "status": "not-applicable", "reason": "The concept renders synchronous illustrative records from memory and performs no asynchronous source ingestion. Future provider loading behavior is specified in the plan." },
+    "empty": { "status": "pass", "evidence": "DOM test verifies combined filters produce the no-match state and Clear filters restores all eight open example requests. Rendered appearance remains untested." },
+    "error": { "status": "pass", "evidence": "DOM test verifies a follow-up for an unassigned request shows a specific ownership error and succeeds after assigning Sam. Real connector/save errors are future implementation work." },
+    "partial": { "status": "not-applicable", "reason": "This concept has one synchronous in-memory fixture set and no partially loading connectors. Partial source handling remains in the full implementation plan." },
+    "success": { "status": "pass", "evidence": "DOM tests verify ownership, draft approval without sending, approval invalidation on edit, open urgent callback state, follow-up creation, and activity updates." },
+    "permission": { "status": "not-applicable", "reason": "The concept has no authentication, privileged operations, or active connectors. Its Connections view is explicitly a planned roadmap, not an access-control simulation." }
+  },
+  "renderedEvidence": [],
+  "behaviorTests": { "existingPassed": 23, "conceptPassed": 8, "failed": 0 },
+  "primaryColorContrast": { "body": 16.10, "metadata": 5.69, "action": 6.39, "urgent": 5.55, "followup": 6.45, "complete": 5.24, "selection": 9.16 },
+  "publication": "Not published; existing application and proposal remain unchanged.",
+  "finishGate": "Incomplete: rendered evidence and full accessibility/responsive review are unavailable."
+}
