@@ -1,0 +1,1 @@
+case_id,supplier,quote_id,quote_revision,quote_date,valid_until,item_description,quantity,unit,unit_price,currency,scope_included,scope_excluded,freight_and_tax_status,lead_time,substitution_or_alternate,source_page,scope_mismatch,estimator_decision,reviewer,reviewed_at

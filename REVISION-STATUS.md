@@ -1,6 +1,18 @@
 # Revision verification — updated December 19, 2026
 
-## Latest: pay shown with costs, and the estimate helper (December 19, 2026, branch `worktree-pay-in-costs`)
+## Latest: estimator research add-on
+
+Added `estimator-plan.html`, linked from the estimator idea and resource list on the homepage. The independent research report uses 19 primary sources and proposes a bounded paid discovery/estimator-assistance pilot. Company discovery, software selection and savings remain unverified. The fictional source packet, scope worksheet, four blank CSV templates and source register are bundled with the report and README in a nine-file downloadable ZIP.
+
+The original opening/contact sections, inbox behavior, saved evaluation results, office kit and prior summary PDFs are unchanged. The optional estimator assignment fits the existing AI-task phase; it does not replace the original first assignment. Compensation, AI subscriptions and specialist estimating tools remain separate decisions.
+
+Verification on December 19, 2026: 34/34 Node tests passed; content checks passed for 10 HTML pages and existing document/office-kit integrity; the estimator builder verified blank CSV structures and exact ZIP contents. Browser checks passed at all five existing viewport sizes after Chromium required execution outside the sandbox. Desktop and narrow-screen estimator screenshots and all six print-preview pages were inspected. The print preview is a QA artifact, not a new downloadable PDF. Manual screen-reader coverage is not established.
+
+A research synthesis review led to clearer required-field credit (unnecessary abstentions do not count as correct) and separate final-source verification fields in the scorecard. No live company data, model calls, vendor accounts or procurement subscriptions were used. The release preserves the newer interactive estimate helper and the main proposal's $22.50/hour pay and $100–$200 monthly tool-budget framing. GitHub Pages publishes the merged `main` branch; deployment history records the currently published revision.
+
+Integration validation against the updated `main`: 54/54 Node tests passed; content checks passed for 11 HTML pages and existing document/office-kit integrity; the rebuilt estimator ZIP passed its content checks; and browser checks passed at all five viewports with both estimator pages included.
+
+## Earlier: pay shown with costs, and the estimate helper (December 19, 2026, branch `worktree-pay-in-costs`)
 
 - "What it costs" now leads with Adam's pay, $22.50 an hour, with example monthly totals. The AI tools (now $100–$200 a month) are described as on top of pay. The In short box (hero hash updated on purpose), brief, role summary, and details note match. PDFs were rebuilt and inspected: the brief is still 3 pages and the role summary 2.
 - New `estimate.html` example: notes, AI-noticed flags, an editable draft with the original kept, prices entered only by a person, checks, approval that sends nothing (and is cleared by any later change), and print. Three jobs link back to inbox requests C26, C01, and E1; the fourth links forward to E2. Section 03, the inbox sidebar, the brief, and the role summary point to it.

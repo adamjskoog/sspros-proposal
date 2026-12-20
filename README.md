@@ -16,6 +16,9 @@ Open `index.html`, or serve this directory with `python -m http.server 8000 --bi
 - `role-summary.html` and its PDF: the two-page role summary.
 - `website-review.html` and its PDF: the six-page research appendix with 38 ideas.
 - `downloads/office-kit/START-HERE.html`: three routines, workbook, fictional examples, CSV alternatives, and four editable message drafts.
+- `estimator-plan.html`: the December 19 research add-on, proposed 30-day estimator-assistance pilot, fictional worked example, and downloadable kit. It is an optional next assignment, not an approved company workflow. The full report is [docs/estimator-research.md](docs/estimator-research.md); all 19 sources and limitations are in `downloads/estimator-kit/source-register.csv`.
+
+The estimator add-on separates public evidence from proposed targets and unknown company inputs. Rebuild its nine-file ZIP with `python tools/build-estimator-kit.py`; this checks CSV structure, blank templates and exact archive contents. Completed company records must stay in approved private storage outside this public repository. The standalone page has its own print layout. The earlier summary PDFs remain summaries of the original starting assignment and do not include this optional add-on.
 
 The dashboard keeps original saved AI answers separate from editable working drafts. Other channel records are written examples; newly typed messages use local keyword rules rather than a new AI call. Approval does not send a reply, and a callback does not close an unresolved request. The revised automatic checks pass 39/40 fictional cases; one unsupported form-metadata claim fails. A passing pattern check is not a semantic or safety certification. See [evaluation instructions](eval/README.md).
 
@@ -37,7 +40,7 @@ python -m pytest eval -q -p no:cacheprovider
 python eval/run_eval.py --dry-run
 ```
 
-`npm test` runs 54 calculator and DOM interaction tests without launching a browser: 27 dashboard/sorting checks, 7 proposal/worksheet checks, and 20 estimate helper checks. They cover saved-answer preservation, draft recovery, approval invalidation, urgent contact outcomes, follow-up dates, migration, corrupt storage, filtering, deep links, modal placement/focus restoration, safe text insertion, sharing, and worksheet behavior. The separate evaluation suite has 39 offline tests; its extraction/grading code was not changed or rerun for this UI revision. Structural checks currently cover nine root HTML pages, local destinations, label references, protected content, PDF page counts/bounds, and workbook/CSV/ZIP contents. These checks do not establish layout or full accessibility.
+`npm test` runs 54 calculator and DOM interaction tests without launching a browser: 27 dashboard/sorting checks, 7 proposal/worksheet checks, and 20 estimate helper checks. They cover saved-answer preservation, draft recovery, approval invalidation, urgent contact outcomes, follow-up dates, migration, corrupt storage, filtering, deep links, modal placement/focus restoration, safe text insertion, sharing, and worksheet behavior. The separate evaluation suite has 39 offline tests; its extraction/grading code was not changed or rerun for this UI revision. Structural checks currently cover 11 HTML pages, local destinations, label references, protected content, PDF page counts/bounds, and workbook/CSV/ZIP contents. These checks do not establish layout or full accessibility.
 
 For browser verification on a machine that can launch Chromium:
 
