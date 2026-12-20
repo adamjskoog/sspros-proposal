@@ -7,6 +7,7 @@ Open `index.html`, or serve this directory with `python -m http.server 8000 --bi
 ## What to review
 
 - `index.html`: the proposal, revised Section 02 inbox preview, responsibilities, 90-day decisions, and budget.
+- `estimate.html`: the estimate helper example. Four made-up jobs go from site-visit notes to an AI-written proposal draft (saved ahead of time), with flagged questions, person-entered prices, a three-item check, approval that sends nothing, and a print view. Saves under `sspros-estimates-v1`.
 - `dashboard.html`: the interactive fictional inbox, with priority views, filters, saved drafts, ownership, follow-ups, contact outcomes, and a clearly planned Connections view.
 - `details.html`: testing notes, additional examples, and the value worksheet.
 - `service-concept.html`: a labeled commercial service-page concept leading to fictional inquiry C01.
@@ -36,7 +37,7 @@ python -m pytest eval -q -p no:cacheprovider
 python eval/run_eval.py --dry-run
 ```
 
-`npm test` runs 34 calculator and DOM interaction tests without launching a browser: 27 dashboard/sorting checks and 7 proposal/worksheet checks. They cover saved-answer preservation, draft recovery, approval invalidation, urgent contact outcomes, follow-up dates, migration, corrupt storage, filtering, deep links, modal placement/focus restoration, safe text insertion, sharing, and worksheet behavior. The separate evaluation suite has 39 offline tests; its extraction/grading code was not changed or rerun for this UI revision. Structural checks currently cover nine root HTML pages, local destinations, label references, protected content, PDF page counts/bounds, and workbook/CSV/ZIP contents. These checks do not establish layout or full accessibility.
+`npm test` runs 54 calculator and DOM interaction tests without launching a browser: 27 dashboard/sorting checks, 7 proposal/worksheet checks, and 20 estimate helper checks. They cover saved-answer preservation, draft recovery, approval invalidation, urgent contact outcomes, follow-up dates, migration, corrupt storage, filtering, deep links, modal placement/focus restoration, safe text insertion, sharing, and worksheet behavior. The separate evaluation suite has 39 offline tests; its extraction/grading code was not changed or rerun for this UI revision. Structural checks currently cover nine root HTML pages, local destinations, label references, protected content, PDF page counts/bounds, and workbook/CSV/ZIP contents. These checks do not establish layout or full accessibility.
 
 For browser verification on a machine that can launch Chromium:
 
