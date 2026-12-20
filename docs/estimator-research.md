@@ -146,13 +146,13 @@ Released capacity is not automatically cash savings. If the owner supplies an ap
 
 ## 6. What the ongoing care package would include
 
-Offer a paid role first, consistent with the existing proposal. If they prefer consulting, use a separately scoped pilot fee and a renewable support allowance. Software subscriptions purchase access to tools; they do not purchase Adam's unlimited labor.
+Offer a paid role first, consistent with the main proposal's stated $22.50/hour pay. At that rate, the proposed 24–36 hours represent $540–$810 of Adam's pay before any applicable employer costs, company review time and tools; the hours still need agreement. If they prefer consulting, agree a separately scoped pilot fee and renewable support allowance. Software subscriptions purchase access to tools; they do not purchase Adam's unlimited labor.
 
 Proposed monthly support: one workflow health review; a small estimator-selected sample of outputs with correction tracking; one prioritized template improvement; one staff help/training session; and a short report on use, review time, exceptions, spend and next decisions. All work consumes agreed paid hours. There is no implied emergency coverage, unlimited revisions or guaranteed savings. Expansions such as new integrations or automatic takeoff need a separate scope and acceptance test.
 
 The current proposal's AI-tool ceiling remains separate from compensation. Specialist estimating licenses, API usage and implementation costs are not silently included in that ceiling. Agree their funding explicitly before purchase. If the combined budget cannot support the chosen stack, narrow the scope or retain the existing tools.
 
-The company should retain its accounts, templates, exported records, documentation and named backup operator. Every month it can continue, change priorities or stop based on actual value. The kit includes a scope worksheet to make those terms concrete without inventing an hourly rate or subscription price.
+The company should retain its accounts, templates, exported records, documentation and named backup operator. Every month it can continue, change priorities or stop based on actual value. The kit includes a scope worksheet to confirm the paid hours, employment or consulting arrangement and budget before work starts.
 
 ## 7. Optional public-bid research
 
@@ -179,4 +179,4 @@ Research date: December 19, 2026. Used local proposal review plus parallel publi
 
 Questions investigated: company/task fit; estimating source requirements; existing-tool versus software options; pilot quality/value measurement; and optional recurring support/bid discovery. The full source register is in `downloads/estimator-kit/source-register.csv`. Older foundational guidance is labeled by publication date where discussed; product and portal behavior must be checked again before procurement or operation.
 
-Missing evidence: actual software, estimator workload, labor/material sources, sample documents, historical timings, actual job costs, desired compensation, data permissions and willingness to sponsor a pilot. These gaps prevent a justified savings estimate or final software choice. Public research is complete for this proposal's scope; internal discovery remains proposed.
+Missing evidence: actual software, estimator workload, labor/material sources, sample documents, historical timings, actual job costs, agreed paid hours and employment/consulting terms, data permissions and willingness to sponsor a pilot. These gaps prevent a justified savings estimate or final software choice. Public research is complete for this proposal's scope; internal discovery remains proposed.

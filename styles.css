@@ -581,3 +581,7 @@ input[type="range"] { width: 100%; accent-color: var(--forest); margin: .75rem 0
 @media (max-width: 55rem) { .dash-teaser { grid-template-columns: 1fr; gap: 2rem; } }
 @media (max-width: 35rem) { .tp-bar,.tp-filters,.tp-footer { padding: 1rem; } .tp-row { padding: 1rem; grid-template-columns: minmax(0,1fr) 75px; gap: .75rem; } .tp-row b { font-size: .875rem; } .tp-row small,.tp-row > span:last-child { font-size: .75rem; } }
 @media (prefers-reduced-motion: reduce) { .teaser-preview { transition: none; } }
+
+.tool-bills h3 { font-size: 1.35rem; }
+.tool-plans { margin: 1rem 0; }
+.tool-plans li { color: var(--muted); }

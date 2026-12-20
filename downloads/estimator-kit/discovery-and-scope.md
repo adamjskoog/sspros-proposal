@@ -34,7 +34,7 @@ Follow a completed job from invitation to submission and any subsequent changes.
 | Decision this assignment must resolve | [To agree] |
 | One job type and one initial task | [To agree] |
 | Deliverables and explicit exclusions | [To agree] |
-| Consultant hours, rate/fee and maximum fee | [To agree; tool costs separate] |
+| Paid hours, rate/fee and maximum fee | [Main role proposal: $22.50/hour; agree hours and arrangement; tool costs separate] |
 | Company reviewer and review allowance | [Named person; hours to agree] |
 | Access, approved services and private storage | [To agree] |
 | Required sample size and available cases | [To agree; insufficient data may narrow or extend the trial] |
@@ -44,7 +44,7 @@ Follow a completed job from invitation to submission and any subsequent changes.
 | Ownership, exports, backup operator and handoff | [To agree] |
 | Keep/change/stop decision owner | [To agree] |
 
-The research report suggests 24–36 consultant hours for a bounded pilot, plus separate company review time. This is a planning allowance to validate, not a quote. A consultant fee can be agreed from scoped paid hours × an agreed rate, or a fixed fee for the defined deliverables. No rate is assumed here.
+The research report suggests 24–36 paid hours for a bounded pilot, plus separate company review time. At the main role proposal's $22.50/hour rate, that represents $540–$810 of Adam's pay before any applicable employer costs and tools. This is a planning allowance to validate, not an accepted assignment. If the company prefers consulting, agree the rate/fee and defined deliverables separately.
 
 ## Proposed recurring care
 
