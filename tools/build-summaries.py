@@ -16,6 +16,7 @@ p { margin: 8pt 0; } li { margin: 6pt 0; } ul,ol { padding-left: 19pt; }
 .ask,.note { background:#ebeee4; padding:12pt; margin:12pt 0; }
 .fine { font-size:10.5pt; color:#46564d; }
 a { color:#244b40; }
+.todo { background:#fff2a8; color:#6b3a00; }
 '''
 
 
@@ -29,7 +30,7 @@ def build():
         buffer=__import__('io').BytesIO()
         writer=fitz.DocumentWriter(buffer)
         for index,html in enumerate(sheets,1):
-            story=fitz.Story(html=html,user_css=PRINT_CSS)
+            story=fitz.Story(html=html,user_css=PRINT_CSS+document.get('css',''))
             more,_=story.place(fitz.Rect(48,44,564,740))
             if more:
                 writer.close()
