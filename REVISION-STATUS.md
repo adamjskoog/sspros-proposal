@@ -1,8 +1,8 @@
-# Local revision verification — November 3, 2026
+# Revision verification — updated December 19, 2026
 
 ## Latest: inbox redesign
 
-Section 02 and the actual standalone dashboard now implement the approved light, Google-inspired direction. The changes are local and unpublished. The implementation preserves the saved test answers and existing case links; the separate initial concept remains under `docs/redesign/`.
+Section 02 and the actual standalone dashboard now implement the approved light, Google-inspired direction. The changes were published on December 19, 2026, through pull request #1. The implementation preserves the saved test answers and existing case links; the separate initial concept remains under `docs/redesign/`.
 
 - Replaced department boards with a priority inbox, actionable counts, channel/department/owner filters, ordering, completed and waiting views, a split detail view on wide screens, and a native modal on smaller screens.
 - Added persistent working drafts, approval invalidation after editing, owner/date/action follow-ups, urgent acknowledgements and contact outcomes, explicit closure outcomes, reopening, and retained notes/activity.
@@ -11,7 +11,9 @@ Section 02 and the actual standalone dashboard now implement the approved light,
 
 Current verification: **34 maintained Node tests passed**, JavaScript syntax checks passed, and `python tests/content_checks.py` passed for nine HTML pages, protected sections, 11 PDF pages, links, workbook, CSVs, and ZIP integrity. The model evaluation logic and saved outputs were unchanged, so the Python evaluation suite was not rerun for this UI change.
 
-The repaired browser runner covers five target viewports and the current inbox journeys. Its attempted run stopped at Chromium launch with `spawn EPERM`; rendering, full keyboard/accessibility review, zoom, and screenshots remain unverified. The evidence record at `docs/inbox-redesign-verification.json` is deliberately incomplete on those points. The frontend finish checker does not pass without that evidence. This revision is not yet declared ready to publish.
+December 19, 2026, after a fresh reinstall: 34/34 Node tests, content checks, 39/39 evaluation tests and the evaluation dry run passed. The browser runner (`npm run test:browser`) passed for the first time at all five target viewports, covering the inbox journeys, modal focus, and horizontal overflow. Its screenshots were reviewed: the desktop inbox renders cleanly; at 320px the department filter and search placeholder are truncated (minor). In full-page phone screenshots with a request open, the panel and a "Skip to inbox" link appear partway down the page; this is likely a screenshot artifact and should be confirmed on a real phone.
+
+Still open: manual keyboard traversal, screen-reader behavior, 200% zoom and rendered contrast, plus a content review. The record at `docs/inbox-redesign-verification.json` reflects this.
 
 ## Earlier proposal revision record
 

@@ -45,7 +45,7 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-The updated browser script targets 1440×1000, 1024×768, 768×1024, 390×844, and 320×740. It covers the inbox journeys, source-data fallback, blocked storage, native modal focus, proposal links, and overflow. It writes screenshots to `artifacts/inbox-redesign/` when it can run. **The current run stopped before rendering because Chromium launch returned `spawn EPERM`.** No new screenshots were produced. Manually inspect layout, keyboard traversal, focus, screen-reader behavior, 200% zoom, long text, and contrast after browser execution succeeds. See [REVISION-STATUS.md](REVISION-STATUS.md).
+The updated browser script targets 1440×1000, 1024×768, 768×1024, 390×844, and 320×740. It covers the inbox journeys, source-data fallback, blocked storage, native modal focus, proposal links, and overflow. It writes screenshots to `artifacts/inbox-redesign/` (ignored by git). **It passed on December 19, 2026, at all five sizes.** Still inspect keyboard traversal, focus, screen-reader behavior, 200% zoom, long text, and contrast by hand; the script does not establish those. See [REVISION-STATUS.md](REVISION-STATUS.md).
 
 ## Build the summaries
 
@@ -66,4 +66,4 @@ The tracked inquiries and outputs are fictional development fixtures. New evalua
 
 ## Publication
 
-The current revision is local and has not been published. Finish browser verification and review the package before release. GitHub Pages is configured to serve the repository's `main` branch root; committing and pushing affects the published copy. Keep the unchanged historical run in `eval/results/` as evidence, and keep `regraded.json` distinct from newly generated runs.
+The inbox redesign was published on December 19, 2026 (pull request #1). Manual accessibility checks and a content review remain open; make any fixes as follow-up changes. GitHub Pages is configured to serve the repository's `main` branch root; committing and pushing affects the published copy. Keep the unchanged historical run in `eval/results/` as evidence, and keep `regraded.json` distinct from newly generated runs.

@@ -1,8 +1,8 @@
 {
   "contract": "dashboard-redesign-plan.md, sections 2–7 and 12. Actual dashboard.html and index.html#work-sample implementation; single-browser fictional demonstration.",
   "targetViewports": ["1440x1000", "1024x768", "768x1024", "390x844", "320x740"],
-  "accessibility": { "status": "untested", "evidence": "DOM checks cover unique IDs, labels, focus restoration, and modal placement. Full keyboard, native focus containment, screen-reader, zoom, and rendered contrast checks remain untested because Chromium launch returned spawn EPERM." },
-  "responsive": { "status": "untested", "evidence": "Responsive CSS and native dialog behavior are implemented. The browser runner could not launch; no new screenshots were produced." },
+  "accessibility": { "status": "partial", "evidence": "DOM checks cover unique IDs, labels, focus restoration, and modal placement. On December 19, 2026, the browser runner passed its keyboard paths and native modal focus checks. Manual keyboard traversal, screen-reader, 200% zoom, and rendered contrast checks remain untested." },
+  "responsive": { "status": "pass", "evidence": "On December 19, 2026, the browser runner passed interaction and horizontal-overflow checks at all five target viewports, and screenshots were reviewed. Minor: at 320px the department filter and search placeholder truncate. The open-request panel position in full-page phone screenshots is likely a capture artifact; confirm on a real phone." },
   "contentStates": {
     "loading": { "status": "not-applicable", "reason": "The static fictional inbox reads local deferred script fixtures synchronously; it has no asynchronous provider connection. Missing scripts have recovery messaging." },
     "empty": { "status": "pass", "evidence": "DOM tests exercise no-match filters, clear-filter recovery, and view counts. Rendered appearance remains untested." },
@@ -11,9 +11,9 @@
     "success": { "status": "pass", "evidence": "DOM tests cover persistent drafts, preserved original answers, approval without delivery, approval invalidation, owned follow-ups, contact outcomes remaining open, closure, reopening, notes, and team labels." },
     "permission": { "status": "not-applicable", "reason": "This public fictional example has no authenticated identity or privileged connector actions. The Connections view labels every connection Planned. Production permission states remain future scope." }
   },
-  "renderedEvidence": [],
-  "automatedChecks": { "maintainedTestsPassed": 34, "failed": 0, "contentIntegrity": "Passed: nine HTML pages; links/anchors and protected sections; 11 PDF pages; workbook, CSV and ZIP integrity.", "syntax": "dashboard.js, dashboard-state.js and tools/browser-qa.cjs passed node --check" },
-  "browserAttempt": "node tools/browser-qa.cjs stopped before browser launch: spawn EPERM",
-  "publication": "Local only; no deployment or live connections.",
-  "finishGate": "Open: rendered, responsive and full accessibility evidence unavailable."
+  "renderedEvidence": ["77 screenshots in artifacts/inbox-redesign/ (local, ignored by git), December 19, 2026"],
+  "automatedChecks": { "maintainedTestsPassed": 34, "failed": 0, "evaluationTestsPassed": 39, "contentIntegrity": "Passed: nine HTML pages; links/anchors and protected sections; 11 PDF pages; workbook, CSV and ZIP integrity.", "syntax": "dashboard.js, dashboard-state.js and tools/browser-qa.cjs passed node --check", "rerun": "All re-run after a fresh reinstall on December 19, 2026" },
+  "browserAttempt": "December 19, 2026: npm run test:browser passed (interactions and overflow, five viewports). An earlier attempt stopped at spawn EPERM.",
+  "publication": "Published December 19, 2026 via pull request #1 (commit 3ec9e84). Still no live connections.",
+  "finishGate": "Open: manual keyboard, screen-reader, zoom and contrast checks, and content review."
 }
