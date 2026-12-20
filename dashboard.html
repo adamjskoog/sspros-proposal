@@ -4,154 +4,126 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#142c29">
-  <meta name="description" content="An example message dashboard for System Solutions Pros: everything that comes in, in one place, with a person over every lane.">
-  <title>Example message dashboard · SSPros proposal</title>
-  <link rel="icon" href="mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="dashboard.css?v=1">
+  <meta name="theme-color" content="#f6f8fc">
+  <title>Office inbox · SSPros example dashboard</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml"><link rel="stylesheet" href="dashboard.css?v=2">
   <script src="eval-results.js" defer></script>
   <script src="sorter.js?v=1" defer></script>
   <script src="dashboard-data.js?v=1" defer></script>
-  <script src="dashboard.js?v=1" defer></script>
+  <script src="dashboard-state.js?v=2" defer></script>
+  <script src="dashboard.js?v=2" defer></script>
 </head>
-<body class="dash-body">
-  <a class="skip-link" href="#board">Skip to the board</a>
-  <header class="dash-top">
-    <div class="dash-brand"><span class="mark" aria-hidden="true">s<span>p</span></span><div><strong>Incoming messages</strong><span class="dash-pill">Example</span></div></div>
-    <nav class="dash-actions" aria-label="Dashboard actions">
-      <button type="button" class="btn btn-primary" id="open-new"><span aria-hidden="true">+</span> New message</button>
-      <button type="button" class="btn" id="open-team">Team</button>
-      <button type="button" class="btn" id="open-how">How it works</button>
-      <a class="btn btn-quiet" href="index.html#work-sample">← Back to the proposal</a>
-    </nav>
+<body>
+  <a class="skip" href="#dash">Skip to inbox</a>
+  <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 14h5l2 3h2l2-3h5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="m12 3 10 18H2L12 3Z M12 9v5m0 3v1"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6M20 13v7H4V4h11"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="m9 8 3-3a5 5 0 0 1 7 7l-3 3M15 16l-3 3a5 5 0 0 1-7-7l3-3m0 7 8-8"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  </defs></svg>
+
+  <header class="topbar">
+    <a class="brand" href="dashboard.html"><span class="brand-mark" aria-hidden="true">s<span>p</span></span><span>SSPros <small>Office inbox</small></span></a>
+    <label class="global-search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span class="sr-only">Search requests</span><input id="search" type="search" placeholder="Search requests, people, or places" autocomplete="off"></label>
+    <a class="top-link" href="index.html#work-sample">Back to proposal <span aria-hidden="true">↗</span></a>
   </header>
 
-  <main id="dash">
-    <div class="dash-banner" role="note"><p><strong>This is an example.</strong> The messages and people are made up, nothing connects to company systems, and nothing is ever sent. Your changes stay in this browser. <button type="button" class="link-btn" id="reset">Reset the example</button></p></div>
-    <p class="dash-warning" id="saved-note" hidden>The saved AI answers couldn’t load, so only the written examples are shown.</p>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Workspace navigation">
+      <button id="open-new" class="compose"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>New message</button>
+      <nav class="view-nav" aria-label="Work views">
+        <button data-view="inbox" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-inbox"/></svg><span>Inbox</span><span class="nav-count" data-count="inbox"></span></button>
+        <button data-view="attention"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span>Needs attention</span><span class="nav-count" data-count="attention"></span></button>
+        <button data-view="review"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Ready for review</span><span class="nav-count" data-count="review"></span></button>
+        <button data-view="followups"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span>Follow-ups</span><span class="nav-count" data-count="followups"></span></button>
+        <button data-view="waiting"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><span>Waiting on customer</span><span class="nav-count" data-count="waiting"></span></button>
+        <button data-view="completed"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Completed</span><span class="nav-count" data-count="completed"></span></button>
+        <div class="nav-divider" aria-hidden="true"></div>
+        <button data-view="connections"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg><span>Connections</span><span class="planned-dot" aria-hidden="true"></span></button>
+      </nav>
+      <div class="sidebar-bottom"><span class="small-label">YOUR WORKSPACE</span><button class="text-button" id="open-team" type="button">Team names</button><button class="text-button" id="open-how" type="button">How this example works</button><a href="details.html#testing">Testing notes ↗</a><p>Made-up messages and people.<br>No company systems connected.</p></div>
+    </aside>
 
-    <section class="stats" aria-label="Summary">
-      <div class="stat stat-urgent"><span class="stat-label">Needs a person now</span><strong id="stat-urgent">0</strong><span class="stat-sub" id="stat-urgent-sub"></span></div>
-      <div class="stat"><span class="stat-label">Waiting on us</span><strong id="stat-us">0</strong><span class="stat-sub" id="stat-us-sub"></span></div>
-      <div class="stat"><span class="stat-label">Waiting on the customer</span><strong id="stat-customer">0</strong><span class="stat-sub">Reply approved, waiting to hear back</span></div>
-      <div class="stat"><span class="stat-label">Done</span><strong id="stat-done">0</strong><span class="stat-sub">Tick “Show done” to see them</span></div>
-    </section>
-
-    <section class="controls" aria-label="Find and filter">
-      <label class="search"><span class="visually-hidden">Search messages</span><input type="search" id="search" placeholder="Search messages or names  ( / )" autocomplete="off"></label>
-      <div class="chips" role="group" aria-label="Show messages from"><button type="button" data-source="website" aria-pressed="true">Website</button><button type="button" data-source="email" aria-pressed="true">Email</button><button type="button" data-source="phone" aria-pressed="true">Phone</button><button type="button" data-source="text" aria-pressed="true">Text</button></div>
-      <label class="toggle"><input type="checkbox" id="show-done"> Show done</label>
-      <span class="result-count" id="result-count" aria-live="polite"></span>
-    </section>
-
-    <div class="workspace">
-      <div class="board" id="board" tabindex="-1">
-        <section class="lane lane-urgent" aria-labelledby="h-urgent">
-          <header class="lane-head"><h2 id="h-urgent"><span aria-hidden="true">⚠</span> Needs a person now <span class="count" id="count-urgent">0</span></h2><p>Safety check + AI flag it. <strong id="lane-person-urgent">On-call lead</strong> calls back right away. No automatic replies.</p></header>
-          <ul class="cards cards-urgent" id="lane-urgent"></ul><p class="empty" id="empty-urgent" hidden>Nothing urgent. 👍</p>
-        </section>
-        <div class="lanes">
-          <section class="lane" aria-labelledby="h-electrical">
-            <header class="lane-head"><h2 id="h-electrical">Electrical <span class="count" id="count-electrical">0</span></h2><p>AI estimating helper prepares the details. <strong id="lane-person-electrical">Sam</strong> decides on the job.</p></header>
-            <ul class="cards" id="lane-electrical"></ul><p class="empty" id="empty-electrical" hidden>Nothing here right now.</p>
-          </section>
-          <section class="lane" aria-labelledby="h-comms">
-            <header class="lane-head"><h2 id="h-comms">Communications <span class="count" id="count-comms">0</span></h2><p>AI communications helper drafts replies. <strong id="lane-person-comms">Alex</strong> approves every reply.</p></header>
-            <ul class="cards" id="lane-comms"></ul><p class="empty" id="empty-comms" hidden>Nothing here right now.</p>
-          </section>
-          <section class="lane" aria-labelledby="h-web">
-            <header class="lane-head"><h2 id="h-web">Website <span class="count" id="count-web">0</span></h2><p>AI web helper spots website problems. <strong id="lane-person-web">Adam</strong> fixes them; the owner approves.</p></header>
-            <ul class="cards" id="lane-web"></ul><p class="empty" id="empty-web" hidden>Nothing here right now.</p>
-          </section>
+    <main id="dash" tabindex="-1">
+      <div class="concept-notice"><span class="concept-tag">Example inbox</span><span>Fictional messages. Nothing is sent. <span id="save-mode">Changes stay in this browser.</span></span><button class="text-button" id="reset" type="button">Reset example</button></div>
+      <p class="notice warning" id="storage-note" role="status" hidden></p>
+      <p class="notice warning" id="saved-note" role="status" hidden></p>
+      <p class="notice" id="migration-note" hidden>Earlier changes were imported. Old waiting statuses do not prove a reply was sent; affected requests need review.</p>
+      <p class="notice" id="link-note" role="status" hidden></p>
+      <section id="inbox-view" aria-labelledby="view-title">
+        <div class="page-heading"><div><p class="overline">A CLEAR NEXT STEP FOR EVERY REQUEST</p><h1 id="view-title">Your office, in order.</h1><p id="view-description">A little clarity for the work ahead.</p></div><span class="demo-date">Your next action starts here</span></div>
+        <div class="summary" aria-label="All open requests, before filters">
+          <button data-summary="attention" class="summary-item"><span class="summary-icon urgent-tone"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg></span><span><strong id="summary-attention">0</strong><span>Need attention</span></span><svg class="icon summary-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <button data-summary="review" class="summary-item"><span class="summary-icon blue-tone"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span><span><strong id="summary-review">0</strong><span>Ready for review</span></span><svg class="icon summary-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <button data-summary="followups" class="summary-item"><span class="summary-icon amber-tone"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg></span><span><strong id="summary-followups">0</strong><span>Scheduled follow-ups</span></span><svg class="icon summary-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
         </div>
-      </div>
 
-      <aside class="panel" id="panel" aria-labelledby="panel-title" hidden>
-        <div class="panel-head">
-          <div><span class="kind" id="panel-kind"></span><h2 id="panel-title" tabindex="-1"></h2><p id="panel-from"></p></div>
-          <button type="button" class="icon-btn" id="panel-close" aria-label="Close details">✕</button>
-        </div>
-        <div class="panel-body">
-          <section aria-labelledby="h-came-in"><h3 id="h-came-in">What came in</h3><blockquote id="panel-message"></blockquote></section>
-          <section aria-labelledby="h-prepared"><h3 id="h-prepared">What the AI helper prepared</h3>
-            <dl class="facts"><div><dt>What it’s about</dt><dd id="panel-service"></dd></div><div><dt>Where</dt><dd id="panel-location"></dd></div><div><dt>When</dt><dd id="panel-timing"></dd></div><div><dt>Still needed</dt><dd id="panel-missing"></dd></div></dl>
-            <div class="next"><span>Next step</span><p id="panel-next"></p></div>
-            <details class="why"><summary>Why it was sorted this way</summary><p id="panel-notes"></p></details>
-          </section>
-          <form class="panel-form" id="item-form" aria-labelledby="h-decide">
-            <h3 id="h-decide">A person decides</h3>
-            <div class="field-row">
-              <label>Assigned to<select id="f-assignee"></select></label>
-              <label>Lane<select id="f-lane"></select></label>
-              <label>Status<select id="f-status"></select></label>
+        <div class="work-surface">
+          <div class="inbox-toolbar"><div><h2 id="list-title" tabindex="-1">All open requests</h2><span id="result-count" role="status"></span></div><div class="filters">
+            <label>Channel<select id="channel"><option value="all">All channels</option><option value="website">Website</option><option value="email">Email</option><option value="phone">Phone</option><option value="text">Text</option></select></label>
+            <label>Department<select id="department"><option value="all">All departments</option><option value="electrical">Electrical</option><option value="comms">Office</option><option value="web">Website</option></select></label>
+            <label>Owner<select id="owner-filter"></select></label>
+            <label>Sort<select id="sort"><option value="priority">Priority first</option><option value="oldest">Oldest first</option><option value="newest">Newest first</option><option value="due">Follow-up date</option></select></label>
+          </div></div>
+          <div class="workspace" id="workspace">
+            <section class="request-list" aria-label="Requests"><div class="list-caption"><span>REQUEST / NEXT ACTION</span><span>OWNER / STATUS</span></div><ul id="requests"></ul><div id="empty-state" class="empty-state" hidden><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><h3 id="empty-title">No matching requests</h3><p id="empty-description">Try another phrase or clear the filters.</p><button id="clear-filters" class="button secondary">Clear filters</button></div><p class="list-footer">Urgent concerns first, then overdue work. Example follow-up dates are separate from the customer’s requested timing.</p></section>
+            <div id="detail-home">
+              <section id="panel" class="detail" aria-labelledby="panel-title" hidden>
+                <div class="detail-header"><span class="small-label">REQUEST DETAILS</span><button id="panel-close" class="icon-button" type="button" aria-label="Close request details"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+                <div class="detail-scroll">
+                  <div class="detail-title-line"><span id="panel-source" class="source-label"></span><span id="panel-status" class="status-pill"></span></div>
+                  <h2 id="panel-title" tabindex="-1"></h2><p id="panel-from" class="detail-person"></p>
+                  <p class="provenance"><span id="panel-kind"></span><span id="delivery-note"></span></p>
+                  <div id="urgent-instruction" class="urgent-instruction" hidden><strong>Needs a qualified person</strong><p>Acknowledge the concern and record the contact outcome. Keep this request open until the next action is resolved.</p><button type="button" class="button secondary" id="btn-acknowledge">Acknowledge</button></div>
+                  <div class="field-row"><label>Owner<select id="f-assignee"></select></label><label>Department<select id="f-lane"><option value="electrical">Electrical</option><option value="comms">Office</option><option value="web">Website</option></select></label></div>
+                  <div class="next-action"><span class="small-label">NEXT ACTION</span><p id="panel-next"></p></div>
+                  <section class="message-section"><h3>Original message</h3><blockquote id="panel-message"></blockquote></section>
+                  <section class="prepared"><h3 id="prepared-title">Prepared details</h3><p id="panel-service"></p><dl class="request-facts"><div><dt>Location</dt><dd id="panel-location"></dd></div><div><dt>Customer timing</dt><dd id="panel-timing"></dd></div><div class="full"><dt>Still needed</dt><dd id="panel-missing"></dd></div></dl></section>
+                  <details class="explanation"><summary>Source answer & routing notes</summary><p id="panel-notes"></p><h3>Original suggested next action</h3><p id="original-next"></p><h3>Original reply</h3><p id="original-draft"></p></details>
+                  <section id="draft-block" class="reply-section"><div class="section-label"><h3>Working reply draft</h3><span class="small-label">HUMAN REVIEW</span></div><label for="f-draft" class="sr-only">Edit the reply draft</label><textarea id="f-draft" rows="6" maxlength="12000" aria-describedby="draft-save-state"></textarea><p id="draft-save-state" class="field-help" role="status"></p><button id="btn-approve" type="button" class="button primary">Approve draft</button><p class="field-help">Approval prepares a reply. Nothing is sent.</p></section>
+                  <p id="no-draft" class="field-help" hidden></p>
+                  <div id="callback-section" class="callback-section" hidden><label>Contact outcome<select id="callback-outcome"><option value="">Choose an outcome</option><option value="attempted">No answer — another action needed</option><option value="reached">Reached — next step needed</option></select></label><button type="button" id="btn-called" class="button primary">Record contact outcome</button></div>
+                  <button type="button" id="btn-escalate" class="text-button danger-text">Flag for urgent human review</button>
+                  <form id="followup-form" class="followup-form" novalidate><h3>Keep the next step visible</h3><label>Next action<input id="f-next" type="text" maxlength="300" required aria-describedby="followup-error"></label><label>Follow up at<input id="f-due" type="datetime-local" required aria-describedby="timezone-note followup-error"></label><p id="timezone-note" class="field-help"></p><p id="followup-error" class="form-error" role="alert" hidden></p><div class="form-actions"><button class="button secondary" type="submit">Save follow-up</button><button class="text-button" type="button" id="clear-followup">Clear date</button></div><p id="followup-feedback" class="field-help" role="status"></p></form>
+                  <div class="status-control"><label>Work status<select id="f-status"><option value="new">New</option><option value="waiting_us">Waiting on us</option><option value="approved" disabled>Approved · not sent</option><option value="waiting_customer">Waiting on customer (example)</option><option value="done" disabled>Completed</option></select></label><p class="field-help">A status change records your decision. It never sends a message.</p></div>
+                  <form id="note-form" class="notes-form"><h3>Team notes</h3><ul id="panel-note-list" class="note-list"></ul><label for="f-note" class="sr-only">Add a team note</label><div class="note-row"><input id="f-note" type="text" maxlength="300" placeholder="Add a team note"><button type="submit" class="button secondary">Add</button></div></form>
+                  <details class="activity"><summary>Activity <span id="activity-count"></span></summary><ol id="panel-log"></ol></details>
+                  <details id="close-section" class="close-section"><summary>Close this request</summary><form id="close-form" novalidate><label>What was resolved?<textarea id="f-resolution" rows="2" maxlength="400" required></textarea></label><p id="close-error" class="form-error" role="alert" hidden></p><button class="button secondary" type="submit">Record outcome & close</button></form></details>
+                  <div id="resolved-section" class="resolved-section" hidden><h3>Recorded outcome</h3><p id="resolution-text"></p><button id="btn-reopen" type="button" class="button secondary">Reopen request</button></div>
+                </div>
+              </section>
+              <div id="detail-placeholder" class="detail-placeholder"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><h3>A clear view of the request</h3><p>Select a message to review the details and decide what happens next.</p><button type="button" class="button secondary" id="start-example">Walk through one request</button></div>
             </div>
-            <div id="draft-block"><label for="f-draft">Reply to the customer <span class="hint">Edit freely. Nothing is sent.</span></label><textarea id="f-draft" rows="5" maxlength="1200"></textarea></div>
-            <p class="no-draft" id="no-draft" hidden></p>
-            <div class="form-actions">
-              <button type="button" class="btn btn-primary" id="btn-approve">Approve reply</button>
-              <button type="button" class="btn btn-danger" id="btn-called" hidden>Mark as called back</button>
-              <button type="button" class="btn" id="btn-escalate">Needs a person now</button>
-            </div>
-          </form>
-          <form class="panel-form" id="note-form" aria-labelledby="h-notes">
-            <h3 id="h-notes">Team notes</h3>
-            <ul class="log notes" id="panel-note-list" hidden></ul>
-            <label for="f-note" class="visually-hidden">Add a note for the team</label>
-            <div class="note-row"><input id="f-note" type="text" maxlength="300" placeholder="Add a note for the team" autocomplete="off"><button type="submit" class="btn">Add</button></div>
-          </form>
-          <section aria-labelledby="h-history"><h3 id="h-history">History</h3><ol class="log" id="panel-log"></ol></section>
+          </div>
         </div>
-      </aside>
-    </div>
-  </main>
+      </section>
 
-  <dialog id="new-dialog" aria-labelledby="new-title">
-    <form id="new-form" novalidate>
-      <div class="dialog-head"><h2 id="new-title">New message</h2><button type="button" class="icon-btn" data-close aria-label="Close">✕</button></div>
-      <p class="dialog-lead">Type or paste a message the way a customer might send it. It’s sorted right here in your browser by a simple safety check: hazard words like “sparks” or “burning” go straight to a person.</p>
-      <div class="field-row">
-        <label>Came in by<select id="n-source"><option value="website">Website</option><option value="email">Email</option><option value="phone">Phone (voicemail)</option><option value="text">Text</option></select></label>
-        <label>From<input id="n-from" type="text" maxlength="80" autocomplete="off" placeholder="Customer name" aria-describedby="n-error"></label>
-      </div>
-      <label for="n-message">Message</label>
-      <textarea id="n-message" rows="5" maxlength="1000" aria-describedby="n-error" placeholder="e.g. Our garage outlet sparked when I plugged in the saw…"></textarea>
-      <p class="form-error" id="n-error" role="alert" hidden></p>
-      <div class="examples"><span>Try one:</span>
-        <button type="button" class="chip" data-example="phone|Linda (voicemail)|Hi, the outlet in our kitchen sparked and now there’s a burning smell. Please call me back.">Sparking outlet</button>
-        <button type="button" class="chip" data-example="email|Harbor Dental|We need a quote for four EV chargers at our office in Clearwater next month.">EV charger quote</button>
-        <button type="button" class="chip" data-example="text|Joe|Do you guys install generators? How much would one cost?">Vague question</button>
-        <button type="button" class="chip" data-example="website|A visitor|Your website’s contact page link is broken on my phone.">Website problem</button>
-      </div>
-      <div class="dialog-actions"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn btn-primary">Sort it</button></div>
-    </form>
-  </dialog>
+      <section id="connections-view" hidden aria-labelledby="connections-title">
+        <div class="page-heading"><div><p class="overline">BUILD AROUND THE TOOLS YOU ALREADY USE</p><h1 id="connections-title">A connected office.</h1><p>Start with one reliable source. Add the next when it earns its place.</p></div></div>
+        <div class="connections-note"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg><p><strong>Connection roadmap</strong><br>These are proposed connections. No accounts are connected, and the company’s existing tools still need to be confirmed.</p></div>
+        <div class="connection-list">
+          <article class="connection"><div class="provider-icon blue-tone" aria-hidden="true">01</div><div><span class="small-label">START HERE</span><h2>Website & shared inbox</h2><p>Bring new inquiries into one review queue, with the original message attached.</p><p class="provider-options">Current website form · Gmail or Microsoft 365</p><details><summary>What this connection would do</summary><p>Read an agreed source, record receipt, avoid duplicate requests, and show the last successful sync. The first pilot would use one inbox. Company authorization and a private backend are required.</p></details></div><span class="status-pill neutral-tone">Planned</span></article>
+          <article class="connection"><div class="provider-icon green-tone" aria-hidden="true">02</div><div><span class="small-label">ADD CONTEXT</span><h2>Your job-management system</h2><p>See the job, customer history, and estimate without starting from scratch.</p><p class="provider-options">Existing CRM or job software · vendor to confirm</p><details><summary>What this connection would do</summary><p>Read authorized customer and job records, then link the request to its source. Keep the existing job system authoritative. Write-back would follow a separate reviewed workflow.</p></details></div><span class="status-pill neutral-tone">Planned</span></article>
+          <article class="connection"><div class="provider-icon amber-tone" aria-hidden="true">03</div><div><span class="small-label">BRING IN THE OTHER CHANNELS</span><h2>Phone & text</h2><p>Keep permitted voicemail transcripts and text conversations with the right request.</p><p class="provider-options">Existing business phone provider · Twilio if appropriate</p><details><summary>What this connection would do</summary><p>Keep source timestamps, original messages, and transcription labels. Show actual delivery state where available. Urgent concerns stay with a qualified person; recording a call does not imply resolution.</p></details></div><span class="status-pill neutral-tone">Planned</span></article>
+          <article class="connection"><div class="provider-icon lilac-tone" aria-hidden="true">04</div><div><span class="small-label">MAKE THE HANDOFF EASIER</span><h2>Calendar & project documents</h2><p>Check the relevant dates and find approved plans, photos, and project notes.</p><p class="provider-options">Existing calendar · Drive or SharePoint</p><details><summary>What this connection would do</summary><p>Read approved availability and permitted documents. A person confirms scheduling and job details. File access follows existing permissions, and stale documents show their source version.</p></details></div><span class="status-pill neutral-tone">Planned</span></article>
+        </div>
+        <div class="connection-principle"><h2>The useful part is knowing what needs you.</h2><p>Every future connection should show when it last worked, what it can access, and who handles a failure. A broken sync should become a clear task.</p><a href="docs/dashboard-redesign-plan.md">Read the connector and reliability plan <span aria-hidden="true">→</span></a></div>
+      </section>
+    </main>
+  </div>
 
-  <dialog id="team-dialog" aria-labelledby="team-title">
-    <form id="team-form">
-      <div class="dialog-head"><h2 id="team-title">Your team</h2><button type="button" class="icon-btn" data-close aria-label="Close">✕</button></div>
-      <p class="dialog-lead">Put in real names to see the board with your own people. Saved in this browser only.</p>
-      <div class="team-fields" id="team-fields"></div>
-      <div class="dialog-actions"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn btn-primary">Save names</button></div>
-    </form>
-  </dialog>
-
-  <dialog id="how-dialog" aria-labelledby="how-title" class="wide">
-    <div class="dialog-head"><h2 id="how-title">How it would work</h2><button type="button" class="icon-btn" data-close aria-label="Close">✕</button></div>
-    <ol class="flow">
-      <li><strong>Comes in</strong><span>Website form, email, voicemail (turned into text), or a text message.</span></li>
-      <li><strong>Safety check</strong><span>Simple rules look for hazard words in English and Spanish. If anything matches, it goes straight to a person. This runs even if the AI gets it wrong.</span></li>
-      <li><strong>AI helper prepares</strong><span>Pulls out what it’s about, where, and when; notes what’s missing; drafts a polite reply. It never sets prices, times, or safety advice.</span></li>
-      <li><strong>Sorted into a lane</strong><span>Electrical, Communications, or Website, each with a named person over it.</span></li>
-      <li><strong>A person decides</strong><span>Edits and approves the reply, reassigns, or escalates. Every step is logged.</span></li>
-      <li><strong>Goes out the usual way</strong><span>Approved replies go from your normal email or phone, not from the AI.</span></li>
-    </ol>
-    <div class="how-notes">
-      <p><strong>What’s real here:</strong> the website messages marked “Saved AI answer” are what the AI actually produced in testing (40 made-up messages; every emergency went to a person). Items marked “Written example” show how calls, emails, and texts would look.</p>
-      <p><strong>Before it touches real messages:</strong> we’d agree the rules with you, test on approved examples, and start with a person reviewing everything. We’d also check whether the software you already use can do part of this.</p>
-    </div>
-    <div class="dialog-actions"><button type="button" class="btn btn-primary" data-close>Got it</button></div>
-  </dialog>
-
-  <div class="toast" id="toast" role="status" hidden></div>
+  <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="panel-title"><div id="modal-detail-home"></div></dialog>
+  <dialog id="new-dialog" class="new-dialog" aria-labelledby="new-title"><form id="new-form" novalidate><div class="modal-heading"><h2 id="new-title">Try a customer message</h2><button type="button" data-close class="icon-button" aria-label="Close new message">×</button></div><p>Use made-up information. Simple keyword rules sort it in this browser; no new AI answer is generated.</p><div class="field-row"><label>Channel<select id="n-source"><option value="website">Website</option><option value="email">Email</option><option value="phone">Phone</option><option value="text">Text</option></select></label><label>From<input id="n-from" maxlength="80" required aria-describedby="n-error"></label></div><label>Message<textarea id="n-message" rows="5" minlength="10" maxlength="1000" required aria-describedby="n-error"></textarea></label><p class="form-error" id="n-error" role="alert" hidden></p><div class="examples"><span>Try one:</span><button type="button" data-example="phone|Linda (voicemail)|Hi, the outlet in our kitchen sparked and now there’s a burning smell. Please call me back.">Sparking outlet</button><button type="button" data-example="email|Harbor Dental|We need a quote for four EV chargers at our office in Clearwater next month.">EV charger quote</button><button type="button" data-example="text|Joe|Do you install generators? How much?"><span>Missing details</span></button></div><button type="submit" class="button primary">Sort example</button></form></dialog>
+  <dialog id="team-dialog" class="new-dialog" aria-labelledby="team-title"><form id="team-form"><div class="modal-heading"><h2 id="team-title">Names for this example</h2><button type="button" data-close class="icon-button" aria-label="Close team names">×</button></div><p>Personalize the example roles. These are labels, not signed-in users.</p><div id="team-fields" class="team-fields"></div><button type="submit" class="button primary">Save names</button></form></dialog>
+  <dialog id="how-dialog" class="new-dialog" aria-labelledby="how-title"><div class="modal-heading"><h2 id="how-title">How this example works</h2><button type="button" data-close class="icon-button" aria-label="Close explanation">×</button></div><ol class="how-steps"><li><strong>Review the source.</strong> Saved AI answers come from the fictional test set. Written examples show other channels.</li><li><strong>Choose a next action.</strong> Change the owner, edit a working draft, or schedule a follow-up. Original recorded answers stay available.</li><li><strong>Keep the distinction clear.</strong> Approval does not send a reply. A callback does not resolve a concern. Closing needs a recorded outcome.</li></ol><p>New messages use simple local keyword rules, which can miss or misread a concern. Qualified staff would define the rules before any real use.</p><p class="field-help">Changes are stored only in this browser when storage is available. No accounts are connected and nothing is sent.</p><a href="details.html#testing">Read the test evidence and limitations</a></dialog>
+  <dialog id="reset-dialog" class="new-dialog" aria-labelledby="reset-title"><h2 id="reset-title">Reset the fictional inbox?</h2><p class="dialog-copy">This clears your saved drafts, follow-ups, notes, and team names for this example and restores the original records.</p><div class="form-actions"><button class="button secondary" type="button" data-close>Keep my changes</button><button class="button primary" type="button" id="confirm-reset">Reset example</button></div></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <noscript><p class="noscript-note">This example inbox needs JavaScript. <a href="index.html#work-sample">Return to the proposal</a> or <a href="details.html#testing">read the testing notes</a>.</p></noscript>
 </body>
 </html>

@@ -1,5 +1,22 @@
 # Local revision verification — November 3, 2026
 
+## Latest: inbox redesign
+
+Section 02 and the actual standalone dashboard now implement the approved light, Google-inspired direction. The changes are local and unpublished. The implementation preserves the saved test answers and existing case links; the separate initial concept remains under `docs/redesign/`.
+
+- Replaced department boards with a priority inbox, actionable counts, channel/department/owner filters, ordering, completed and waiting views, a split detail view on wide screens, and a native modal on smaller screens.
+- Added persistent working drafts, approval invalidation after editing, owner/date/action follow-ups, urgent acknowledgements and contact outcomes, explicit closure outcomes, reopening, and retained notes/activity.
+- Added versioned browser state, conservative migration, stable fixture timestamps, missing/partial-source recovery, and visible storage failure notices. Real connectors remain a clearly labeled roadmap.
+- Scoped homepage changes to Section 02 and its preview styles; preserved the newer growth-area copy and protected opening/contact material.
+
+Current verification: **34 maintained Node tests passed**, JavaScript syntax checks passed, and `python tests/content_checks.py` passed for nine HTML pages, protected sections, 11 PDF pages, links, workbook, CSVs, and ZIP integrity. The model evaluation logic and saved outputs were unchanged, so the Python evaluation suite was not rerun for this UI change.
+
+The repaired browser runner covers five target viewports and the current inbox journeys. Its attempted run stopped at Chromium launch with `spawn EPERM`; rendering, full keyboard/accessibility review, zoom, and screenshots remain unverified. The evidence record at `docs/inbox-redesign-verification.json` is deliberately incomplete on those points. The frontend finish checker does not pass without that evidence. This revision is not yet declared ready to publish.
+
+## Earlier proposal revision record
+
+The following preserves the prior revision's evidence and scope; its test counts and page counts are historical.
+
 The proposal revision is implemented locally and has not been published. It is ready for content review. A functioning-browser review remains necessary before calling it ready to send.
 
 ## Changes

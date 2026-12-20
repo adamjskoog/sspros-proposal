@@ -6,7 +6,9 @@ Open `index.html`, or serve this directory with `python -m http.server 8000 --bi
 
 ## What to review
 
-- `index.html`: the assignment, connected demonstration, responsibilities, 90-day decisions, budget, and optional worksheet.
+- `index.html`: the proposal, revised Section 02 inbox preview, responsibilities, 90-day decisions, and budget.
+- `dashboard.html`: the interactive fictional inbox, with priority views, filters, saved drafts, ownership, follow-ups, contact outcomes, and a clearly planned Connections view.
+- `details.html`: testing notes, additional examples, and the value worksheet.
 - `service-concept.html`: a labeled commercial service-page concept leading to fictional inquiry C01.
 - `evaluation.html`: what the development checks establish, known failures, and requirements before a trial.
 - `brief.html` and its PDF: the three-page decision brief.
@@ -14,7 +16,11 @@ Open `index.html`, or serve this directory with `python -m http.server 8000 --bi
 - `website-review.html` and its PDF: the six-page research appendix with 38 ideas.
 - `downloads/office-kit/START-HERE.html`: three routines, workbook, fictional examples, CSV alternatives, and four editable message drafts.
 
-The work sample displays original saved AI answers. Its separate reviewer edit and EX-101 record are illustrative. The revised automatic checks pass 39/40 fictional cases; one unsupported form-metadata claim fails. A passing pattern check is not a semantic or safety certification. See [evaluation instructions](eval/README.md).
+The dashboard keeps original saved AI answers separate from editable working drafts. Other channel records are written examples; newly typed messages use local keyword rules rather than a new AI call. Approval does not send a reply, and a callback does not close an unresolved request. The revised automatic checks pass 39/40 fictional cases; one unsupported form-metadata claim fails. A passing pattern check is not a semantic or safety certification. See [evaluation instructions](eval/README.md).
+
+Dashboard changes persist under `sspros-dashboard-v2` when browser storage is available. Legacy edits are imported without removing the old copy. Earlier waiting states are marked for review because they do not prove delivery; earlier urgent callback closures reopen when no resolution was recorded. Corrupt or unsupported saved data is preserved while the app works in memory, with a visible notice. Reset requires confirmation. This remains a single-browser demonstration, with no shared identity or live connections.
+
+The [redesign plan](docs/dashboard-redesign-plan.md) describes the design and future integration architecture. [Initial design studies](docs/redesign/README.md) remain available separately.
 
 ## Maintained checks
 
@@ -30,7 +36,7 @@ python -m pytest eval -q -p no:cacheprovider
 python eval/run_eval.py --dry-run
 ```
 
-`npm test` runs 13 calculator and DOM interaction tests without launching a browser. They cover exact saved text, urgent and missing-details cases, failed checks, fallback labeling, copy/share behavior, focus changes, negative value, invalid input, and safe text insertion. The evaluation has 39 offline tests, including reproduction of the saved regrade and fictional export guards. Structural checks cover seven HTML pages, local destinations, label references, protected content, PDF page counts/bounds, and the workbook/CSV/ZIP contents. These checks do not establish layout or full accessibility.
+`npm test` runs 34 calculator and DOM interaction tests without launching a browser: 27 dashboard/sorting checks and 7 proposal/worksheet checks. They cover saved-answer preservation, draft recovery, approval invalidation, urgent contact outcomes, follow-up dates, migration, corrupt storage, filtering, deep links, modal placement/focus restoration, safe text insertion, sharing, and worksheet behavior. The separate evaluation suite has 39 offline tests; its extraction/grading code was not changed or rerun for this UI revision. Structural checks currently cover nine root HTML pages, local destinations, label references, protected content, PDF page counts/bounds, and workbook/CSV/ZIP contents. These checks do not establish layout or full accessibility.
 
 For browser verification on a machine that can launch Chromium:
 
@@ -39,7 +45,7 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-The browser script checks desktop, 390px phone, and 320px narrow layouts, interactions, missing evaluation data, and horizontal overflow. Inspect its screenshots in `artifacts/revision-browser/` and manually check keyboard traversal, focus visibility, readability, and expanded sections. **This browser script has not been run successfully for the current revision:** process creation is blocked and the computer-use browser host is unavailable. See [REVISION-STATUS.md](REVISION-STATUS.md).
+The updated browser script targets 1440×1000, 1024×768, 768×1024, 390×844, and 320×740. It covers the inbox journeys, source-data fallback, blocked storage, native modal focus, proposal links, and overflow. It writes screenshots to `artifacts/inbox-redesign/` when it can run. **The current run stopped before rendering because Chromium launch returned `spawn EPERM`.** No new screenshots were produced. Manually inspect layout, keyboard traversal, focus, screen-reader behavior, 200% zoom, long text, and contrast after browser execution succeeds. See [REVISION-STATUS.md](REVISION-STATUS.md).
 
 ## Build the summaries
 

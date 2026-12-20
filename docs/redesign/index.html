@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#f6f8fc">
+  <title>Office inbox · SSPros design concept</title>
+  <link rel="stylesheet" href="concept.css">
+  <script src="concept.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to inbox</a>
+  <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 14h5l2 3h2l2-3h5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="m12 3 10 18H2L12 3Z M12 9v5m0 3v1"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6M20 13v7H4V4h11"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="m9 8 3-3a5 5 0 0 1 7 7l-3 3M15 16l-3 3a5 5 0 0 1-7-7l3-3m0 7 8-8"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  </defs></svg>
+
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">s<span>p</span></span><span>SSPros <small>Office inbox</small></span></a>
+    <label class="global-search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span class="sr-only">Search requests</span><input id="search" type="search" placeholder="Search requests, people, or places" autocomplete="off"></label>
+    <a class="top-link" href="proposal-preview.html">Section 02 preview <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Workspace navigation">
+      <button id="add-example" class="compose"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Add example</button>
+      <nav class="view-nav" aria-label="Work views">
+        <button data-view="inbox" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-inbox"/></svg><span>Inbox</span><span class="nav-count" data-count="inbox"></span></button>
+        <button data-view="attention"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span>Needs attention</span><span class="nav-count" data-count="attention"></span></button>
+        <button data-view="review"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Ready for review</span><span class="nav-count" data-count="review"></span></button>
+        <button data-view="followups"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span>Follow-ups</span><span class="nav-count" data-count="followups"></span></button>
+        <button data-view="completed"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Completed</span><span class="nav-count" data-count="completed"></span></button>
+        <div class="nav-divider" aria-hidden="true"></div>
+        <button data-view="connections"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg><span>Connections</span><span class="planned-dot" aria-hidden="true"></span></button>
+      </nav>
+      <div class="sidebar-bottom"><span class="small-label">DESIGN WORKSPACE</span><a href="../dashboard-redesign-plan.md">Read the execution plan ↗</a><a href="../../dashboard.html">Open the current dashboard ↗</a><p>Fictional data.<br>No company systems connected.</p></div>
+    </aside>
+
+    <main id="main" tabindex="-1">
+      <div class="concept-notice"><span class="concept-tag">Design concept</span><span>Try the workflow. Changes last for this visit; nothing is sent.</span><button class="text-button" id="reset-example">Reset</button></div>
+      <section id="inbox-view" aria-labelledby="view-title">
+        <div class="page-heading"><div><p class="overline">A CLEAR NEXT STEP FOR EVERY REQUEST</p><h1 id="view-title">Your office, in order.</h1><p id="view-description">A little clarity for the work ahead.</p></div><span class="demo-date">Illustrative workday</span></div>
+        <div class="summary" aria-label="All open requests, before filters">
+          <button data-summary="attention" class="summary-item"><span class="summary-icon urgent-tone"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg></span><span><strong id="summary-attention">0</strong><span>Need attention</span></span><svg class="icon summary-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <button data-summary="review" class="summary-item"><span class="summary-icon blue-tone"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span><span><strong id="summary-review">0</strong><span>Ready for review</span></span><svg class="icon summary-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <button data-summary="followups" class="summary-item"><span class="summary-icon amber-tone"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg></span><span><strong id="summary-followups">0</strong><span>Scheduled follow-ups</span></span><svg class="icon summary-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </div>
+
+        <div class="work-surface">
+          <div class="inbox-toolbar"><div><h2 id="list-title">All open requests</h2><span id="result-count" role="status"></span></div><label class="channel-filter"><span>Channel</span><select id="channel"><option value="all">All channels</option><option value="Website">Website</option><option value="Email">Email</option><option value="Phone">Phone</option><option value="Text">Text</option></select></label></div>
+          <div class="workspace" id="workspace">
+            <section class="request-list" aria-label="Requests"><div class="list-caption"><span>REQUEST / NEXT ACTION</span><span>OWNER / STATUS</span></div><ul id="requests"></ul><div id="empty-state" class="empty-state" hidden><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><h3 id="empty-title">No matching requests</h3><p id="empty-description">Try another phrase or clear the filters.</p><button id="clear-filters" class="button secondary">Clear filters</button></div><p class="list-footer">Urgent concerns first, then overdue work. All records are illustrative.</p></section>
+            <div id="detail-home"><section id="detail" class="detail" aria-labelledby="detail-title" hidden>
+              <div class="detail-header"><span class="small-label">REQUEST DETAILS</span><button id="close-detail" class="icon-button" aria-label="Close request details"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+              <div class="detail-scroll">
+                <div class="detail-title-line"><span id="detail-channel" class="source-label"></span><span id="detail-state" class="status-pill"></span></div>
+                <h2 id="detail-title" tabindex="-1"></h2><p id="detail-person" class="detail-person"></p>
+                <p class="provenance">Illustrative example · prepared for this design concept</p>
+                <div id="urgent-instruction" class="urgent-instruction" hidden><strong>Needs a qualified person</strong><p>Record the contact outcome and next action. A callback does not close the request.</p></div>
+                <div class="owner-row"><label>Owner<select id="owner"><option>Sam</option><option>Alex</option><option>Adam</option><option>On-call lead</option><option>Unassigned</option></select></label><span id="detail-age" class="detail-age"></span></div>
+                <div class="next-action"><span class="small-label">NEXT ACTION</span><p id="next-action-text"></p></div>
+                <section class="message-section"><h3>Original message</h3><blockquote id="original-message"></blockquote></section>
+                <dl class="request-facts"><div><dt>Location</dt><dd id="location"></dd></div><div><dt>Customer timing</dt><dd id="timing"></dd></div></dl>
+                <section id="reply-section" class="reply-section"><div class="section-label"><h3>Reply draft</h3><span class="small-label">HUMAN REVIEW</span></div><label for="draft" class="sr-only">Edit the reply draft</label><textarea id="draft" rows="5"></textarea><p id="draft-status" class="field-help" role="status">Edits are kept for this visit.</p><button id="approve-draft" class="button primary"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Approve draft</button><p class="field-help">Approval prepares a reply. Nothing is sent.</p></section>
+                <section id="callback-section" class="callback-section" hidden><label>Contact outcome<select id="callback-outcome"><option value="">Choose an outcome</option><option value="attempted">No answer — try again</option><option value="reached">Reached — follow-up needed</option></select></label><button id="record-callback" class="button primary">Record contact outcome</button></section>
+                <form id="followup-form" class="followup-form"><h3>Keep the next step visible</h3><label>Next action<input id="followup-action" maxlength="180" required placeholder="e.g. Ask for the floor plan"></label><label>Follow up on<input id="followup-date" type="date" required></label><p class="field-help">Illustrative day, using your browser's local date.</p><button class="button secondary" type="submit">Save follow-up</button><p id="followup-feedback" role="status" class="field-help"></p></form>
+                <details class="activity"><summary>Activity <span id="activity-count"></span></summary><ol id="activity-list"></ol></details>
+              </div>
+            </section><div id="detail-placeholder" class="detail-placeholder"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><h3>A clear view of the request</h3><p>Select a message to review the details and decide what happens next.</p></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="connections-view" hidden aria-labelledby="connections-title">
+        <div class="page-heading"><div><p class="overline">BUILD AROUND THE TOOLS YOU ALREADY USE</p><h1 id="connections-title">A connected office.</h1><p>Start with one reliable source. Add the next when it earns its place.</p></div></div>
+        <div class="connections-note"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg><p><strong>Connection roadmap</strong><br>These are proposed connections. No accounts are connected, and the company’s existing tools still need to be confirmed.</p></div>
+        <div class="connection-list">
+          <article class="connection"><div class="provider-icon blue-tone" aria-hidden="true">01</div><div><span class="small-label">START HERE</span><h2>Website & shared inbox</h2><p>Bring new inquiries into one review queue, with the original message attached.</p><p class="provider-options">Current website form · Gmail or Microsoft 365</p><details><summary>What this connection would do</summary><p>Read an agreed source, record receipt, avoid duplicate requests, and show the last successful sync. The first pilot would use one inbox. Company authorization and a private backend are required.</p></details></div><span class="status-pill neutral-tone">Planned</span></article>
+          <article class="connection"><div class="provider-icon green-tone" aria-hidden="true">02</div><div><span class="small-label">ADD CONTEXT</span><h2>Your job-management system</h2><p>See the job, customer history, and estimate without starting from scratch.</p><p class="provider-options">Existing CRM or job software · vendor to confirm</p><details><summary>What this connection would do</summary><p>Read authorized customer and job records, then link the request to its source. Keep the existing job system authoritative. Write-back would follow a separate reviewed workflow.</p></details></div><span class="status-pill neutral-tone">Planned</span></article>
+          <article class="connection"><div class="provider-icon amber-tone" aria-hidden="true">03</div><div><span class="small-label">BRING IN THE OTHER CHANNELS</span><h2>Phone & text</h2><p>Keep permitted voicemail transcripts and text conversations with the right request.</p><p class="provider-options">Existing business phone provider · Twilio if appropriate</p><details><summary>What this connection would do</summary><p>Keep source timestamps, original messages, and transcription labels. Show actual delivery state where available. Urgent concerns stay with a qualified person; recording a call does not imply resolution.</p></details></div><span class="status-pill neutral-tone">Planned</span></article>
+          <article class="connection"><div class="provider-icon lilac-tone" aria-hidden="true">04</div><div><span class="small-label">MAKE THE HANDOFF EASIER</span><h2>Calendar & project documents</h2><p>Check the relevant dates and find approved plans, photos, and project notes.</p><p class="provider-options">Existing calendar · Drive or SharePoint</p><details><summary>What this connection would do</summary><p>Read approved availability and permitted documents. A person confirms scheduling and job details. File access follows existing permissions, and stale documents show their source version.</p></details></div><span class="status-pill neutral-tone">Planned</span></article>
+        </div>
+        <div class="connection-principle"><h2>The useful part is knowing what needs you.</h2><p>Every future connection should show when it last worked, what it can access, and who handles a failure. A broken sync should become a clear task.</p><a href="../dashboard-redesign-plan.md">Read the connector and reliability plan <span aria-hidden="true">→</span></a></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title"><div id="modal-detail-home"></div></dialog>
+  <dialog id="new-dialog" class="new-dialog" aria-labelledby="new-title"><form id="new-form"><div class="modal-heading"><h2 id="new-title">Add an example request</h2><button type="button" id="cancel-new" class="icon-button" aria-label="Close new request"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div><p>Use fictional information. This concept creates a request for manual review; it does not call an AI service.</p><label>Customer name<input id="new-name" maxlength="80" required></label><label>Message<textarea id="new-message" rows="4" minlength="10" maxlength="1000" required></textarea></label><button type="submit" class="button primary">Add to the inbox</button></form></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <noscript><p class="noscript-note">This interactive concept needs JavaScript. The <a href="../dashboard-redesign-plan.md">written plan</a> describes the full design.</p></noscript>
+</body>
+</html>

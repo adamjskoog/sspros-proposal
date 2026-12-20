@@ -1,331 +1,214 @@
 'use strict';
-/* Example message dashboard. Everything is made up and stays in this browser; nothing is sent.
-   All user and model text is inserted with textContent. */
-(function () {
-  const D = window.DashboardData;
-  const sorter = window.TriageSorter;
-  if (!D || !document.getElementById('dash')) return;
-  const $ = id => document.getElementById(id);
-  const STORE_KEY = 'sspros-dashboard-v1';
-  const MINUTE = 60000;
-  const STATUS_ORDER = ['new', 'waiting_us', 'waiting_customer', 'done'];
-  const FIELD_LABELS = { location: 'location', timing: 'timing', property_type: 'home or business', scope_details: 'what work is needed' };
-  const ROUTE_LANE = { human_escalation: 'urgent', estimator: 'electrical', office_intake: 'comms', out_of_scope: 'comms', spam: 'comms' };
-  const DEFAULT_NEXT = {
-    urgent: 'URGENT: the on-call lead calls back right away. No reply by text or email.',
-    electrical: 'Estimator reviews the request and decides the next step.',
-    comms: 'Office sends the reply below once it’s approved, then follows up.',
-    web: 'Adam looks into it and shows the owner any change before it goes live.'
+/* Fictional inbox. No network requests or message delivery. */
+(() => {
+  const D = window.DashboardData, S = window.DashboardState, $ = id => document.getElementById(id);
+  if (!$('dash')) return;
+  if (!D || !S) { $('saved-note').hidden = false; $('saved-note').textContent = 'The inbox could not load. Reload this page or return to the proposal.'; return; }
+  const storage = { getItem: key => window.localStorage.getItem(key), setItem: (key, value) => window.localStorage.setItem(key, value) };
+  const state = S.create({ data: D, results: window.EVAL_RESULTS, storage });
+  const view = { name: 'inbox', selected: null, lastCard: null };
+  const media = typeof matchMedia === 'function' ? matchMedia('(max-width: 1179px)') : { matches: false };
+  const labels = {
+    inbox: ['Your office, in order.', 'See what needs attention and keep the next step moving.', 'All open requests'],
+    attention: ['A few things need you.', 'Urgent concerns, overdue follow-ups, and requests without an owner.', 'Needs attention'],
+    review: ['Ready for your review.', 'Read the original, refine the draft, and decide what happens next.', 'Drafts to review'],
+    followups: ['Keep the conversation moving.', 'Every scheduled next step, with someone to carry it forward.', 'Scheduled follow-ups'],
+    waiting: ['Waiting on a customer.', 'Keep the next check-in visible while you wait for a reply.', 'Waiting on customer'],
+    completed: ['Work brought to a close.', 'Review the outcome or reopen a request when more work is needed.', 'Completed requests']
   };
-  const now = Date.now();
-
-  /* ---------- Base items ---------- */
-  function savedItems() {
-    const cases = Array.isArray(window.EVAL_RESULTS?.cases) ? window.EVAL_RESULTS.cases : [];
-    const byId = new Map(cases.filter(c => c?.handoff && Array.isArray(c.handoff.missing_fields)).map(c => [c.id, c]));
-    return D.SAVED.filter(s => byId.has(s.id)).map(s => {
-      const c = byId.get(s.id); const h = c.handoff;
-      return {
-        id: s.id, kind: 'saved', source: 'website', from: s.from, title: s.title, receivedAt: now - s.minutesAgo * MINUTE,
-        lane: ROUTE_LANE[h.route] || 'comms', status: s.status || 'new', message: c.inquiry, service: h.service_summary,
-        location: h.location || 'Not provided', timing: h.timing || 'Not provided',
-        missing: h.missing_fields.map(f => FIELD_LABELS[f] || f), next: h.next_action, draft: h.draft_reply,
-        notes: [h.reviewer_notes, c.passed ? 'Passed the automatic checks in testing. A person still reviews it.' : 'Some automatic checks failed on this answer in testing. A person would need to correct it.'].filter(Boolean).join('\n\n')
-      };
-    });
-  }
-  const baseItems = [...savedItems(), ...D.WRITTEN.map(w => ({ ...w, kind: 'written', receivedAt: now - w.minutesAgo * MINUTE }))];
-  const savedLoaded = baseItems.some(i => i.kind === 'saved');
-
-  /* ---------- State (persisted per browser; safe if storage is unavailable) ---------- */
-  function emptyStore() { return { overrides: {}, added: [], team: {} }; }
-  function load() {
-    try {
-      const parsed = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
-      if (parsed && typeof parsed === 'object' && parsed.overrides && Array.isArray(parsed.added) && parsed.team) return parsed;
-    } catch { /* storage blocked or corrupt: start fresh */ }
-    return emptyStore();
-  }
-  let store = load();
-  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch { /* per-visit only */ } }
-  const view = { q: '', sources: new Set(Object.keys(D.SOURCES)), showDone: false, selected: null, lastCard: null };
-
-  const allBase = () => [...baseItems, ...store.added];
-  function seedLog(base) {
-    const sortedBy = base.kind === 'saved' ? 'the AI (saved test answer)' : base.kind === 'sorted' ? 'the safety check in this browser' : 'hand (written example)';
-    const entries = [{ at: base.receivedAt, text: 'Received · ' + base.from }, { at: base.receivedAt + 1000, text: 'Sorted into ' + D.LANES[base.lane].name + ' by ' + sortedBy }];
-    if (base.status && base.status !== 'new') entries.push({ at: base.receivedAt + 2000, text: 'Marked ' + D.STATUSES[base.status] });
-    return entries;
-  }
-  function item(id) {
-    const base = allBase().find(i => i.id === id);
-    if (!base) return null;
-    const o = store.overrides[id] || {};
-    const lane = o.lane || base.lane;
-    return { ...base, ...o, lane, assignee: o.assignee || D.LANES[lane].person, log: [...seedLog(base), ...(o.log || [])], teamNotes: o.teamNotes || [] };
-  }
-  const items = () => allBase().map(b => item(b.id));
-  function update(id, changes, logText) {
-    const o = { ...(store.overrides[id] || {}), ...changes };
-    if (logText) o.log = [...(o.log || []), { at: Date.now(), text: logText }];
-    store = { ...store, overrides: { ...store.overrides, [id]: o } };
-    save(); render();
-  }
-  const personName = id => store.team[id] || (D.TEAM.find(t => t.id === id) || { name: id }).name;
-
-  /* ---------- Formatting ---------- */
+  const isOpen = i => i.status !== 'done';
+  const overdue = i => isOpen(i) && i.dueAt !== null && i.dueAt < Date.now();
+  const needsAttention = i => isOpen(i) && (i.urgent || overdue(i) || i.assignee === 'unassigned');
+  const needsReview = i => isOpen(i) && !i.urgent && i.draft !== null && ['new', 'waiting_us'].includes(i.status);
+  const inView = (i, name) => ({ inbox: isOpen(i), attention: needsAttention(i), review: needsReview(i), followups: isOpen(i) && Boolean(i.dueAt), waiting: i.status === 'waiting_customer', completed: !isOpen(i) })[name];
+  const current = () => state.item(view.selected);
+  const el = (tag, className, value) => { const node = document.createElement(tag); if (className) node.className = className; if (value !== undefined) node.textContent = value; return node; };
+  const provenance = i => ({ saved: 'Saved AI answer', written: 'Written example', sorted: 'Sorted in your browser' })[i.kind];
   function ago(at) {
-    const mins = Math.max(0, Math.round((Date.now() - at) / MINUTE));
-    if (mins < 1) return 'just now';
-    if (mins < 60) return mins + ' min ago';
-    const h = Math.floor(mins / 60), m = mins % 60;
-    return h < 24 ? h + ' h' + (m ? ' ' + m + ' min' : '') + ' ago' : new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const mins = Math.max(0, Math.floor((Date.now() - at) / 60000));
+    return mins < 1 ? 'Just now' : mins < 60 ? mins + ' min ago' : mins < 1440 ? Math.floor(mins / 60) + ' h ago' : new Date(at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
   }
-  const initials = name => name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
-  function el(tag, className, text) {
-    const n = document.createElement(tag);
-    if (className) n.className = className;
-    if (text !== undefined && text !== null) n.textContent = text;
-    return n;
+  function dueLabel(i) {
+    if (!isOpen(i)) return 'Completed example';
+    return !i.dueAt ? 'Due date not set' : (overdue(i) ? 'Overdue · ' : 'Due · ') + new Date(i.dueAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   }
-
-  /* ---------- Board ---------- */
+  function localTime(at) {
+    if (!at) return '';
+    const d = new Date(at), pad = n => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function badge(i) {
+    if (!isOpen(i)) return ['Completed', 'green-tone'];
+    if (i.urgent) return [i.contactOutcome ? 'Urgent follow-up' : i.acknowledged ? 'Urgent · acknowledged' : 'Urgent review', 'urgent-tone'];
+    if (i.assignee === 'unassigned') return ['Needs owner', 'amber-tone'];
+    if (i.status === 'approved') return ['Approved · not sent', 'blue-tone'];
+    if (overdue(i)) return ['Follow-up overdue', 'amber-tone'];
+    return [S.STATUS[i.status], i.status === 'new' ? 'blue-tone' : 'neutral-tone'];
+  }
+  function health() {
+    const h = state.health();
+    $('storage-note').hidden = !h.warning; $('storage-note').textContent = h.warning;
+    $('save-mode').textContent = h.volatile ? 'Changes last for this visit.' : 'Changes stay in this browser.';
+    $('saved-note').hidden = h.savedCount === h.expectedSaved;
+    $('saved-note').textContent = h.savedCount ? h.savedCount + ' of ' + h.expectedSaved + ' saved AI examples loaded. Available messages are shown; reload to retry the missing examples.' : 'The saved AI answers could not load. Written examples are available; reload to retry.';
+    $('migration-note').hidden = !h.migrated;
+  }
+  function selectOptions(node, options, selected) { node.replaceChildren(...options.map(([value, label]) => new Option(label, value))); node.value = selected; }
+  function teamOptions() { return [...D.TEAM.map(t => [t.id, state.personName(t.id) + ' · ' + t.role]), ['unassigned', 'Unassigned']]; }
+  function refreshOwners() { const filter = $('owner-filter').value || 'all'; selectOptions($('owner-filter'), [['all', 'All owners'], ...teamOptions()], filter); }
   function matches(i) {
-    if (!view.sources.has(i.source)) return false;
-    if (!view.showDone && i.status === 'done') return false;
-    if (!view.q) return true;
-    return [i.title, i.message, i.from, personName(i.assignee)].join(' ').toLowerCase().includes(view.q);
+    const q = $('search').value.trim().toLowerCase();
+    return inView(i, view.name) && ($('channel').value === 'all' || i.source === $('channel').value) && ($('department').value === 'all' || i.department === $('department').value) && ($('owner-filter').value === 'all' || i.assignee === $('owner-filter').value) && [i.title, i.from, i.message, i.location, i.nextAction, state.personName(i.assignee)].join(' ').toLowerCase().includes(q);
   }
-  function card(i) {
-    const b = el('button', 'dcard' + (i.lane === 'urgent' ? ' is-urgent' : '') + (i.status === 'done' ? ' is-done' : ''));
-    b.type = 'button'; b.dataset.id = i.id;
-    b.setAttribute('aria-pressed', String(view.selected === i.id));
-    const top = el('span', 'dcard-top');
-    top.append(el('span', 'src src-' + i.source, D.SOURCES[i.source]), el('span', 'dcard-time', ago(i.receivedAt)));
-    const meta = el('span', 'dcard-meta');
-    const who = el('span', 'who'); who.append(el('span', 'avatar', initials(personName(i.assignee))), el('span', '', personName(i.assignee)));
-    meta.append(who, el('span', 'pill pill-' + i.status, D.STATUSES[i.status]));
-    b.append(top, el('strong', 'dcard-title', i.title), meta);
-    if (i.missing.length && i.status !== 'done') b.append(el('span', 'needs', 'Needs: ' + i.missing.join(', ')));
-    b.addEventListener('click', () => openPanel(i.id, true));
-    return b;
+  const priority = i => i.urgent ? 0 : overdue(i) ? 1 : i.assignee === 'unassigned' ? 2 : 3;
+  function sortItems(a, b) {
+    const mode = $('sort').value;
+    return (mode === 'priority' ? priority(a) - priority(b) : mode === 'due' ? (a.dueAt ?? Infinity) - (b.dueAt ?? Infinity) : mode === 'newest' ? b.receivedAt - a.receivedAt : 0) || a.receivedAt - b.receivedAt || a.id.localeCompare(b.id);
   }
-  function sortForLane(a, b) {
-    return STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status) || a.receivedAt - b.receivedAt;
+  function renderRows() {
+    const all = state.items(), counts = Object.fromEntries(Object.keys(labels).map(name => [name, all.filter(i => inView(i, name)).length]));
+    document.querySelectorAll('[data-count]').forEach(n => { n.textContent = String(counts[n.dataset.count]); });
+    for (const name of ['attention', 'review', 'followups']) $('summary-' + name).textContent = String(counts[name]);
+    document.querySelectorAll('[data-view]').forEach(n => { if (n.dataset.view === view.name) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current'); });
+    if (view.name === 'connections') return;
+    const shown = all.filter(matches).sort(sortItems), focused = document.activeElement?.dataset.id;
+    $('requests').replaceChildren(...shown.map(i => {
+      const li = el('li'), b = el('button', 'request-row' + (i.urgent && isOpen(i) ? ' urgent-row' : ''));
+      b.type = 'button'; b.dataset.id = i.id; b.id = 'request-' + i.id; b.setAttribute('aria-pressed', String(i.id === view.selected)); b.setAttribute('aria-controls', 'panel');
+      const body = el('span', 'row-main');
+      body.append(el('strong', 'row-title', i.title), el('span', 'row-meta', i.from + ' · ' + D.SOURCES[i.source] + ' · ' + ago(i.receivedAt)), el('span', 'row-next', i.nextAction), el('span', 'row-provenance', provenance(i)));
+      const aside = el('span', 'row-aside'), who = el('span', 'row-owner'), name = state.personName(i.assignee), [label, tone] = badge(i);
+      who.append(el('span', 'avatar', i.assignee === 'unassigned' ? '?' : name.trim().slice(0, 1).toUpperCase()), el('span', '', name));
+      aside.append(who, el('span', 'status-pill ' + tone, label), el('span', 'row-due' + (overdue(i) ? ' overdue' : ''), dueLabel(i)));
+      b.append(body, aside); b.addEventListener('click', () => openPanel(i.id)); li.append(b); return li;
+    }));
+    $('result-count').textContent = 'Showing ' + shown.length + ' of ' + counts[view.name] + ' requests in this view'; $('empty-state').hidden = shown.length > 0;
+    const filtered = $('search').value.trim() || ['channel', 'department', 'owner-filter'].some(id => $(id).value !== 'all');
+    $('empty-title').textContent = filtered ? 'No matching requests' : 'Nothing here right now';
+    $('empty-description').textContent = filtered ? 'Try another phrase or clear the filters.' : 'Choose another view or add a made-up message.'; $('clear-filters').hidden = !filtered;
+    if (focused) ($('request-' + focused) || $('list-title')).focus({ preventScroll: true });
   }
-  function renderBoard() {
-    const all = items(); const shown = all.filter(matches);
-    for (const lane of Object.keys(D.LANES)) {
-      const list = $('lane-' + lane);
-      const inLane = shown.filter(i => i.lane === lane).sort(sortForLane);
-      list.replaceChildren(...inLane.map(i => { const li = el('li'); li.append(card(i)); return li; }));
-      $('count-' + lane).textContent = String(inLane.filter(i => i.status !== 'done').length);
-      $('empty-' + lane).hidden = inLane.length > 0;
-      $('lane-person-' + lane).textContent = personName(D.LANES[lane].person);
-    }
-    $('result-count').textContent = 'Showing ' + shown.length + ' of ' + all.length;
-    renderStats(all);
-  }
-  function renderStats(all) {
-    const open = all.filter(i => i.status !== 'done');
-    const urgent = open.filter(i => i.lane === 'urgent');
-    const onUs = open.filter(i => i.lane !== 'urgent' && (i.status === 'new' || i.status === 'waiting_us'));
-    $('stat-urgent').textContent = String(urgent.length);
-    $('stat-urgent-sub').textContent = urgent.length ? 'Oldest: ' + ago(Math.min(...urgent.map(i => i.receivedAt))) : 'All clear';
-    $('stat-us').textContent = String(onUs.length);
-    $('stat-us-sub').textContent = onUs.length ? 'Longest wait: ' + ago(Math.min(...onUs.map(i => i.receivedAt))).replace(' ago', '') : 'Nothing waiting';
-    $('stat-customer').textContent = String(open.filter(i => i.status === 'waiting_customer').length);
-    $('stat-done').textContent = String(all.filter(i => i.status === 'done').length);
-  }
-
-  /* ---------- Detail panel ---------- */
-  function fillSelect(select, entries, value) {
-    select.replaceChildren(...entries.map(([v, label]) => new Option(label, v)));
-    select.value = value;
+  function renderActivity(i) {
+    $('activity-count').textContent = '(' + i.log.length + ')';
+    $('panel-log').replaceChildren(...[...i.log].reverse().map(e => { const li = el('li'); li.append(el('span', 'log-time', ago(e.at)), el('span', '', e.text)); return li; }));
+    $('panel-note-list').replaceChildren(...i.teamNotes.map(n => el('li', '', n.text)));
   }
   function renderPanel() {
-    const i = view.selected && item(view.selected);
-    $('panel').hidden = !i;
-    document.body.classList.toggle('panel-open', Boolean(i));
-    if (!i) return;
-    const urgent = i.lane === 'urgent';
-    const hasDraft = !urgent && Boolean(i.draft);
-    $('panel').classList.toggle('is-urgent', urgent);
-    $('panel-title').textContent = i.title;
-    $('panel-from').textContent = i.from + ' · ' + ago(i.receivedAt);
-    $('panel-kind').textContent = { saved: 'Saved AI answer', written: 'Written example', sorted: 'Sorted in your browser' }[i.kind];
-    $('panel-kind').className = 'kind kind-' + i.kind;
-    $('panel-message').textContent = '“' + i.message + '”';
-    $('panel-service').textContent = i.service;
-    $('panel-location').textContent = i.location;
-    $('panel-timing').textContent = i.timing;
-    $('panel-missing').textContent = i.missing.length ? i.missing.join(', ') : 'Nothing';
-    $('panel-next').textContent = i.next;
-    $('panel-notes').textContent = i.notes;
-    fillSelect($('f-assignee'), D.TEAM.map(t => [t.id, personName(t.id) + ' · ' + t.role]), i.assignee);
-    fillSelect($('f-lane'), Object.entries(D.LANES).map(([k, l]) => [k, l.name]), i.lane);
-    fillSelect($('f-status'), Object.entries(D.STATUSES), i.status);
-    $('draft-block').hidden = !hasDraft;
-    $('no-draft').hidden = hasDraft;
-    $('no-draft').textContent = urgent ? 'No automatic reply. A person calls this customer directly.' : 'No customer reply needed for this one.';
-    if (document.activeElement !== $('f-draft')) $('f-draft').value = hasDraft ? i.draft : '';
-    $('btn-approve').hidden = !hasDraft;
-    $('btn-called').hidden = !urgent;
-    $('btn-escalate').hidden = urgent;
-    const finished = i.status === 'done' || i.status === 'waiting_customer';
-    $('btn-approve').disabled = finished;
-    $('btn-called').disabled = i.status === 'done';
-    $('panel-log').replaceChildren(...[...i.log].reverse().map(e => { const li = el('li'); li.append(el('span', 'log-time', ago(e.at)), el('span', '', e.text)); return li; }));
-    $('panel-note-list').replaceChildren(...i.teamNotes.map(n => { const li = el('li'); li.append(el('span', 'log-time', ago(n.at)), el('span', '', n.text)); return li; }));
-    $('panel-note-list').hidden = !i.teamNotes.length;
+    const i = current(); $('panel').hidden = !i; $('detail-placeholder').hidden = Boolean(i); if (!i) return;
+    const done = !isOpen(i), [label, tone] = badge(i);
+    $('panel-title').textContent = i.title; $('panel-from').textContent = i.from + ' · ' + ago(i.receivedAt); $('panel-source').textContent = D.SOURCES[i.source];
+    $('panel-status').textContent = label; $('panel-status').className = 'status-pill ' + tone; $('panel-kind').textContent = provenance(i);
+    $('delivery-note').textContent = i.deliveryUnknown ? ' · Imported status; delivery unknown' : ' · Fictional example';
+    for (const [id, value] of [['panel-message', i.message], ['panel-service', i.service], ['panel-location', i.location], ['panel-timing', i.timing], ['panel-next', i.nextAction], ['panel-notes', i.notes], ['original-next', i.originalNext], ['original-draft', i.originalDraft ?? 'No reply in the original answer.']]) $(id).textContent = value;
+    $('panel-missing').textContent = i.missing.length ? i.missing.join(', ') : 'Nothing noted; verify the original message';
+    $('prepared-title').textContent = i.kind === 'sorted' ? 'Local sorting result' : i.kind === 'saved' ? 'Recorded AI details' : 'Prepared example details';
+    selectOptions($('f-assignee'), teamOptions(), i.assignee); $('f-lane').value = i.department; $('f-status').value = i.status;
+    const hasDraft = !i.urgent && i.draft !== null; $('draft-block').hidden = !hasDraft; $('no-draft').hidden = hasDraft;
+    $('no-draft').textContent = i.urgent ? 'No automatic reply. A qualified person handles contact directly.' : 'No customer reply prepared for this internal request.';
+    $('f-draft').value = i.draft ?? ''; $('f-draft').readOnly = done; $('btn-approve').disabled = done || i.status === 'approved'; $('btn-approve').textContent = i.status === 'approved' ? 'Approved · not sent' : 'Approve draft';
+    $('draft-save-state').textContent = state.health().volatile ? 'Working draft kept for this visit only.' : 'Working draft saved in this browser.';
+    $('urgent-instruction').hidden = !i.urgent || done; $('btn-acknowledge').disabled = Boolean(i.acknowledged); $('btn-acknowledge').textContent = i.acknowledged ? 'Acknowledged' : 'Acknowledge';
+    $('callback-section').hidden = !i.urgent || done; $('callback-outcome').value = i.contactOutcome || ''; $('btn-escalate').hidden = i.urgent || done;
+    $('followup-form').hidden = done; $('f-next').value = i.pendingAction ?? i.nextAction; $('f-due').value = i.pendingDue ?? localTime(i.dueAt); $('followup-feedback').textContent = dueLabel(i); $('clear-followup').disabled = !i.dueAt;
+    for (const id of ['f-assignee', 'f-lane', 'f-status', 'f-note']) $(id).disabled = done;
+    $('note-form').hidden = done; $('close-section').hidden = done; $('resolved-section').hidden = !done; $('resolution-text').textContent = i.resolution || 'Completed in the original fictional example; no additional outcome was recorded.';
+    renderActivity(i);
   }
-  function openPanel(id, fromCard) {
-    view.selected = id;
-    if (fromCard) view.lastCard = id;
-    render();
-    $('panel-title').focus({ preventScroll: true });
-    $('panel').scrollTop = 0;
+  function toast(message) { $('toast').textContent = message; $('toast').hidden = false; clearTimeout(toast.timer); toast.timer = setTimeout(() => { $('toast').hidden = true; }, 6000); }
+  function openDialog(d) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
+  function closeDialog(d) { if (d.close) d.close(); else d.removeAttribute('open'); }
+  function positionPanel() {
+    const dialog = $('detail-dialog');
+    if (media.matches && view.selected) { $('modal-detail-home').append($('panel')); if (!dialog.open) openDialog(dialog); }
+    else { $('detail-home').prepend($('panel')); if (dialog.open) closeDialog(dialog); }
   }
-  function closePanel() {
-    const back = view.lastCard;
-    view.selected = null; render();
-    const cardEl = back && document.querySelector('.dcard[data-id="' + back + '"]');
-    if (cardEl) cardEl.focus();
+  function render() { health(); renderRows(); renderPanel(); }
+  function clearPanelTransient() { $('f-note').value = ''; $('f-resolution').value = ''; $('close-error').hidden = true; $('followup-error').hidden = true; $('close-section').open = false; for (const id of ['f-next', 'f-due']) $(id).removeAttribute('aria-invalid'); }
+  function openPanel(id) {
+    if (!state.item(id)) return; view.selected = id; view.lastCard = id; clearPanelTransient(); render(); positionPanel(); $('panel-title').focus({ preventScroll: true });
+    if (media.matches) $('detail-dialog').scrollTop = 0; else $('panel').scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
   }
-
-  /* ---------- Dialogs and messages ---------- */
-  function openDialog(d) { if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); }
-  function closeDialog(d) { if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); }
-  function toast(text) {
-    $('toast').textContent = text;
-    $('toast').hidden = false;
-    clearTimeout(toast.timer);
-    toast.timer = setTimeout(() => { $('toast').hidden = true; }, 6000);
+  function closePanel(restore = true) { view.selected = null; positionPanel(); render(); if (restore) ($('request-' + view.lastCard) || $('list-title')).focus({ preventScroll: true }); }
+  function navigate(name) {
+    closePanel(false); view.name = name; $('inbox-view').hidden = name === 'connections'; $('connections-view').hidden = name !== 'connections';
+    if (labels[name]) { $('view-title').textContent = labels[name][0]; $('view-description').textContent = labels[name][1]; $('list-title').textContent = labels[name][2]; } render();
   }
-  function addMessage(source, from, message) {
-    const result = sorter.sortMessage(message);
-    const id = 'N' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
-    const base = {
-      id, kind: 'sorted', source, from: D.SOURCES[source] + ' · ' + from, title: result.title, receivedAt: Date.now(),
-      lane: result.lane, status: 'new', message, service: 'The real AI would summarize this message.',
-      location: result.missing.includes('location') ? 'Not given' : 'Mentioned in the message',
-      timing: result.missing.includes('timing') ? 'Not given' : 'Mentioned in the message',
-      missing: result.missing, next: DEFAULT_NEXT[result.lane], draft: result.draft,
-      notes: result.reasons.join(' ') + ' These simple rules lean cautious; the real version adds the tested AI, and a person checks everything.'
-    };
-    store = { ...store, added: [...store.added, base] };
-    save();
-    return { id, result };
-  }
-  function validateNew() {
-    const from = $('n-from').value.trim(); const message = $('n-message').value.trim();
-    const problems = [];
-    if (!from) problems.push('Add who it’s from.');
-    if (message.length < 10) problems.push('Type a message of at least 10 characters.');
-    $('n-error').textContent = problems.join(' ');
-    $('n-error').hidden = !problems.length;
-    $('n-from').setAttribute('aria-invalid', String(!from));
-    $('n-message').setAttribute('aria-invalid', String(message.length < 10));
-    return problems.length ? null : { from, message };
-  }
-  function syncSourceButtons() {
-    document.querySelectorAll('[data-source]').forEach(b => b.setAttribute('aria-pressed', String(view.sources.has(b.dataset.source))));
-  }
-
-  /* ---------- Wiring ---------- */
-  function render() { renderBoard(); renderPanel(); }
-
-  $('search').addEventListener('input', e => { view.q = e.target.value.trim().toLowerCase(); renderBoard(); });
-  document.querySelectorAll('[data-source]').forEach(btn => btn.addEventListener('click', () => {
-    const s = btn.dataset.source;
-    const next = new Set(view.sources);
-    if (next.has(s) && next.size > 1) next.delete(s); else next.add(s);
-    view.sources = next; syncSourceButtons(); renderBoard();
-  }));
-  $('show-done').addEventListener('change', e => { view.showDone = e.target.checked; renderBoard(); });
-  $('panel-close').addEventListener('click', closePanel);
-
-  $('f-assignee').addEventListener('change', e => update(view.selected, { assignee: e.target.value }, 'Assigned to ' + personName(e.target.value)));
-  $('f-lane').addEventListener('change', e => {
-    const lane = e.target.value;
-    update(view.selected, { lane, assignee: D.LANES[lane].person, ...(lane === 'urgent' ? { status: 'new' } : {}) }, 'Moved to ' + D.LANES[lane].name);
+  function clearFilters() { $('search').value = ''; for (const id of ['channel', 'department', 'owner-filter']) $(id).value = 'all'; }
+  function applyFilters() { if (view.selected && !matches(current())) closePanel(false); else renderRows(); }
+  function changeSelected(patch, message) { if (!current()) return; state.update(view.selected, patch, message); render(); }
+  document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => navigate(b.dataset.view)));
+  document.querySelectorAll('[data-summary]').forEach(b => b.addEventListener('click', () => { clearFilters(); navigate(b.dataset.summary); }));
+  $('search').addEventListener('input', () => { if (view.name === 'connections') navigate('inbox'); applyFilters(); });
+  for (const id of ['channel', 'department', 'owner-filter', 'sort']) $(id).addEventListener('change', applyFilters);
+  $('clear-filters').addEventListener('click', () => { clearFilters(); renderRows(); $('search').focus(); });
+  $('panel-close').addEventListener('click', () => closePanel()); $('detail-dialog').addEventListener('cancel', e => { e.preventDefault(); closePanel(); });
+  if (media.addEventListener) media.addEventListener('change', positionPanel);
+  $('start-example').addEventListener('click', () => openPanel(state.item('C01') ? 'C01' : 'E1'));
+  $('f-assignee').addEventListener('change', e => changeSelected({ assignee: e.target.value }, 'Assigned to ' + state.personName(e.target.value)));
+  $('f-lane').addEventListener('change', e => changeSelected({ department: e.target.value }, 'Department changed to ' + S.DEPARTMENTS[e.target.value] + '. Urgency and owner kept.'));
+  $('f-status').addEventListener('change', e => {
+    if (!['new', 'waiting_us', 'waiting_customer'].includes(e.target.value) || !isOpen(current())) return;
+    if (current().urgent && e.target.value === 'waiting_customer') { renderPanel(); toast('Urgent concerns remain with your team until an outcome is recorded.'); return; }
+    changeSelected({ status: e.target.value }, 'Status recorded as ' + S.STATUS[e.target.value] + '. No message sent.');
   });
-  $('f-status').addEventListener('change', e => update(view.selected, { status: e.target.value }, 'Marked ' + D.STATUSES[e.target.value]));
-  $('item-form').addEventListener('submit', e => e.preventDefault());
-  $('btn-approve').addEventListener('click', () => {
-    const i = item(view.selected); const draft = $('f-draft').value.trim();
-    if (!draft) { toast('The reply is empty. Write something before approving.'); return; }
-    const edited = draft !== (allBase().find(b => b.id === i.id).draft || '');
-    update(i.id, { draft, status: 'waiting_customer' }, 'Reply approved by ' + personName(i.assignee) + (edited ? ' (edited)' : '') + '. Example only; nothing was sent.');
-    toast('Approved. In the real version it would go out from your normal email or text.');
+  $('f-draft').addEventListener('input', e => {
+    const approved = current()?.status === 'approved'; state.editDraft(view.selected, e.target.value); health(); renderRows(); const i = current(); if (!i) return;
+    const [label, tone] = badge(i); $('panel-status').textContent = label; $('panel-status').className = 'status-pill ' + tone; $('f-status').value = i.status; $('btn-approve').disabled = !isOpen(i); $('btn-approve').textContent = 'Approve draft';
+    $('draft-save-state').textContent = approved ? 'Edited since approval. Review this revision again.' : state.health().volatile ? 'Working draft kept for this visit only.' : 'Working draft saved in this browser.'; renderActivity(i);
   });
+  $('btn-approve').addEventListener('click', () => { if (!current()) return; state.editDraft(view.selected, $('f-draft').value); const error = state.approve(view.selected); render(); toast(error || 'Approved. Nothing has been sent.'); });
+    $('btn-acknowledge').addEventListener('click', () => {
+      if (current().assignee === 'unassigned') { toast('Choose the person acknowledging this concern.'); $('f-assignee').focus(); return; }
+      changeSelected({ acknowledged: true }, 'Urgent concern acknowledged by ' + state.personName(current().assignee) + '.');
+    });
   $('btn-called').addEventListener('click', () => {
-    const i = item(view.selected);
-    update(i.id, { status: 'done' }, 'Called back by ' + personName(i.assignee));
-    toast('Marked as called back.');
+    if (current().assignee === 'unassigned') { toast('Choose the person responsible for this contact.'); $('f-assignee').focus(); return; }
+    const outcome = $('callback-outcome').value; if (!['attempted', 'reached'].includes(outcome)) { toast('Choose a contact outcome first.'); $('callback-outcome').focus(); return; }
+    changeSelected({ contactOutcome: outcome, acknowledged: true, status: 'waiting_us' }, (outcome === 'attempted' ? 'Contact attempted; no answer.' : 'Customer reached; next action required.') + ' Request remains open.'); toast('Contact outcome recorded. The request remains open.');
   });
-  $('btn-escalate').addEventListener('click', () => {
-    update(view.selected, { lane: 'urgent', assignee: 'oncall', status: 'new' }, 'Sent to a person now');
-    toast('Moved to “Needs a person now.”');
+  $('btn-escalate').addEventListener('click', () => { changeSelected({ urgent: true, acknowledged: false, contactOutcome: '', assignee: 'oncall', status: 'new' }, 'Flagged for urgent human review.'); toast('Flagged for the on-call lead.'); });
+  $('f-next').addEventListener('input', e => { state.update(view.selected, { pendingAction: e.target.value }); health(); });
+  $('f-due').addEventListener('input', e => { state.update(view.selected, { pendingDue: e.target.value }); health(); });
+  $('followup-form').addEventListener('submit', e => {
+    e.preventDefault(); const i = current(); if (!i) return;
+    const action = $('f-next').value.trim(), value = $('f-due').value, dueAt = new Date(value).getTime();
+    const validDate = Boolean(value) && Number.isFinite(dueAt) && localTime(dueAt) === value;
+    const error = i.assignee === 'unassigned' ? 'Choose an owner for this follow-up.' : !action ? 'Add the next action.' : !validDate ? 'Choose a valid local date and time.' : '';
+    $('followup-error').textContent = error; $('followup-error').hidden = !error; $('f-next').setAttribute('aria-invalid', String(!action)); $('f-due').setAttribute('aria-invalid', String(!validDate));
+    if (error) { $(i.assignee === 'unassigned' ? 'f-assignee' : !action ? 'f-next' : 'f-due').focus(); return; }
+    changeSelected({ nextAction: action, dueAt, pendingAction: action, pendingDue: value }, 'Follow-up set for ' + new Date(dueAt).toLocaleString() + ': ' + action); toast('Follow-up saved with ' + state.personName(i.assignee) + ' as owner.');
   });
-  $('note-form').addEventListener('submit', e => {
-    e.preventDefault();
-    const text = $('f-note').value.trim();
-    if (!text) return;
-    const i = item(view.selected);
-    update(i.id, { teamNotes: [...i.teamNotes, { at: Date.now(), text }] }, 'Note added');
-    $('f-note').value = '';
-  });
-
-  $('open-new').addEventListener('click', () => { $('new-form').reset(); $('n-error').hidden = true; openDialog($('new-dialog')); $('n-from').focus(); });
-  document.querySelectorAll('[data-example]').forEach(btn => btn.addEventListener('click', () => {
-    const [source, from, message] = btn.dataset.example.split('|');
-    $('n-source').value = source; $('n-from').value = from; $('n-message').value = message;
-    $('n-message').focus();
-  }));
+  $('clear-followup').addEventListener('click', () => changeSelected({ dueAt: null, pendingDue: '' }, 'Follow-up date cleared. Next action kept.'));
+  $('note-form').addEventListener('submit', e => { e.preventDefault(); const i = current(), note = $('f-note').value.trim(); if (!i || !note) return; state.update(i.id, { teamNotes: [...i.teamNotes, { at: Date.now(), text: note }] }, 'Team note added.'); $('f-note').value = ''; render(); });
+  $('close-form').addEventListener('submit', e => { e.preventDefault(); const error = state.resolve(view.selected, $('f-resolution').value); $('close-error').textContent = error || ''; $('close-error').hidden = !error; if (!error) { render(); $('btn-reopen').focus(); toast('Outcome recorded. Request completed.'); } });
+  $('btn-reopen').addEventListener('click', () => { changeSelected({ status: 'new', resolution: '' }, 'Request reopened for further work.'); $('f-resolution').value = ''; $('panel-title').focus({ preventScroll: true }); toast('Request reopened.'); });
+  $('open-new').addEventListener('click', () => { $('new-form').reset(); $('n-error').hidden = true; for (const id of ['n-from', 'n-message']) $(id).removeAttribute('aria-invalid'); openDialog($('new-dialog')); $('n-from').focus(); });
+  document.querySelectorAll('[data-example]').forEach(b => b.addEventListener('click', () => { const [source, from, message] = b.dataset.example.split('|'); $('n-source').value = source; $('n-from').value = from; $('n-message').value = message; $('n-message').focus(); }));
   $('new-form').addEventListener('submit', e => {
-    e.preventDefault();
-    const valid = validateNew();
-    if (!valid) return;
-    const source = $('n-source').value;
-    const { id, result } = addMessage(source, valid.from, valid.message);
-    closeDialog($('new-dialog'));
-    view.sources = new Set([...view.sources, source]); syncSourceButtons();
-    openPanel(id, true);
-    toast('Sorted into ' + D.LANES[result.lane].name + '. ' + result.reasons[0]);
+    e.preventDefault(); const from = $('n-from').value.trim(), message = $('n-message').value.trim(), problems = [];
+    if (!from) problems.push('Add who it is from.'); if (message.length < 10) problems.push('Add a message of at least 10 characters.');
+    $('n-error').textContent = problems.join(' '); $('n-error').hidden = !problems.length; $('n-from').setAttribute('aria-invalid', String(!from)); $('n-message').setAttribute('aria-invalid', String(message.length < 10));
+    if (problems.length) { $(!from ? 'n-from' : 'n-message').focus(); return; }
+    if (!window.TriageSorter) { $('n-error').hidden = false; $('n-error').textContent = 'The local sorter could not load. Your message is kept here; reload to retry.'; return; }
+    const result = window.TriageSorter.sortMessage(message), id = state.add($('n-source').value, from, message, result);
+    closeDialog($('new-dialog')); clearFilters(); navigate('inbox'); openPanel(id); toast(result.urgent ? 'Example flagged for urgent human review.' : 'Example sorted for review.');
   });
-  document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => closeDialog(btn.closest('dialog'))));
-
-  $('open-team').addEventListener('click', () => {
-    $('team-fields').replaceChildren(...D.TEAM.map(t => {
-      const label = el('label'); label.append(el('span', '', t.role));
-      const input = el('input'); input.name = t.id; input.value = personName(t.id); input.maxLength = 40; input.required = true; input.autocomplete = 'off';
-      label.append(input); return label;
-    }));
-    openDialog($('team-dialog'));
-  });
-  $('team-form').addEventListener('submit', e => {
-    e.preventDefault();
-    const team = {};
-    for (const t of D.TEAM) { const v = e.target.elements[t.id].value.trim(); if (v) team[t.id] = v; }
-    store = { ...store, team }; save(); closeDialog($('team-dialog')); render(); toast('Team names updated.');
-  });
-  $('open-how').addEventListener('click', () => openDialog($('how-dialog')));
-  $('reset').addEventListener('click', () => {
-    store = emptyStore(); save(); view.selected = null; render(); toast('The example has been reset.');
-  });
-
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeDialog(b.closest('dialog'))));
+  $('open-team').addEventListener('click', () => { $('team-fields').replaceChildren(...D.TEAM.map(t => { const label = el('label', '', t.role), input = el('input'); input.name = t.id; input.value = state.personName(t.id); input.maxLength = 40; input.required = true; label.append(input); return label; })); openDialog($('team-dialog')); });
+  $('team-form').addEventListener('submit', e => { e.preventDefault(); const team = {}; for (const t of D.TEAM) { const name = e.target.elements[t.id].value.trim(); if (!name) { e.target.elements[t.id].focus(); return; } team[t.id] = name; } state.saveTeam(team); closeDialog($('team-dialog')); refreshOwners(); render(); toast('Example names updated.'); });
+  $('open-how').addEventListener('click', () => openDialog($('how-dialog'))); $('reset').addEventListener('click', () => openDialog($('reset-dialog')));
+  $('confirm-reset').addEventListener('click', () => { state.reset(); closeDialog($('reset-dialog')); clearFilters(); refreshOwners(); $('sort').value = 'priority'; $('link-note').hidden = true; navigate('inbox'); toast('Original examples restored.'); });
   document.addEventListener('keydown', e => {
-    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
-    if (e.key === 'Escape' && view.selected && !document.querySelector('dialog[open]')) closePanel();
-    else if (e.key === '/' && !typing) { e.preventDefault(); $('search').focus(); }
-    else if ((e.key === 'n' || e.key === 'N') && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && !document.querySelector('dialog[open]')) { e.preventDefault(); $('open-new').click(); }
+    const dialog = document.querySelector('dialog[open]'), typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
+    if (e.key === 'Escape' && view.selected && (!dialog || dialog.id === 'detail-dialog')) { e.preventDefault(); closePanel(); }
+    else if (e.key === '/' && !typing && !dialog && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); $('search').focus(); }
+    else if (e.key.toLowerCase() === 'n' && !typing && !dialog && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); $('open-new').click(); }
   });
-
-  $('saved-note').hidden = savedLoaded;
+  $('timezone-note').textContent = 'Times use your browser’s timezone: ' + Intl.DateTimeFormat().resolvedOptions().timeZone + '. These are internal example follow-ups, not appointments.';
+  refreshOwners(); render();
   const requested = new URLSearchParams(location.search).get('case');
-  if (requested && item(requested)) view.selected = requested;
-  render();
-  setInterval(renderBoard, MINUTE);
-  window.Dashboard = { items: () => items().map(i => i.id), item };
+  if (requested && state.item(requested)) { if (!isOpen(state.item(requested))) navigate('completed'); openPanel(requested); }
+  else if (requested) { $('link-note').hidden = false; $('link-note').textContent = 'That example is unavailable. Choose an available request, or reload if saved answers did not load.'; }
+  setInterval(() => { if (!document.hidden) renderRows(); }, 60000);
+  window.Dashboard = { items: () => state.items().map(i => i.id), item: id => state.item(id) };
 })();
