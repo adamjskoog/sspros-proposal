@@ -25,7 +25,7 @@ async function main() {
   try {
     browser = await chromium.launch({ headless: true });
     const origin = `http://127.0.0.1:${server.address().port}`;
-    const files = ['index.html','dashboard.html','details.html','service-concept.html','evaluation.html','brief.html','role-summary.html','website-review.html','downloads/office-kit/START-HERE.html'];
+    const files = ['index.html','dashboard.html','estimate.html','details.html','service-concept.html','evaluation.html','brief.html','role-summary.html','website-review.html','downloads/office-kit/START-HERE.html'];
     for (const [label, width, height] of [['desktop',1440,1000],['compact',1024,768],['tablet',768,1024],['phone',390,844],['narrow',320,740]]) {
       const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
       const errors = []; page.on('pageerror', error => errors.push(error.message));

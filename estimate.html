@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#f6f8fc">
+  <title>Estimate helper · SSPros example</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml"><link rel="stylesheet" href="estimate.css?v=1">
+  <script src="estimate-data.js?v=1" defer></script>
+  <script src="estimate.js?v=1" defer></script>
+</head>
+<body>
+  <a class="skip" href="#est-main">Skip to the estimates</a>
+  <header class="topbar">
+    <a class="brand" href="estimate.html"><span class="brand-mark" aria-hidden="true">s<span>p</span></span><span>SSPros <small>Estimate helper</small></span></a>
+    <nav class="top-links" aria-label="Other pages"><a href="dashboard.html">Office inbox</a><a href="index.html#ai-pilot">Back to proposal <span aria-hidden="true">↗</span></a></nav>
+  </header>
+
+  <main id="est-main" tabindex="-1" class="est-shell">
+    <div class="concept-notice"><span class="concept-tag">Example</span><span>Made-up jobs. The AI drafts were written ahead of time and saved. Nothing is sent. <span id="save-mode">Changes stay in this browser.</span></span><button class="text-button" id="reset" type="button">Reset example</button></div>
+    <p class="notice warning" id="storage-note" role="status" hidden></p>
+
+    <div class="page-heading">
+      <p class="overline">FROM SITE-VISIT NOTES TO A CLEAN PROPOSAL</p>
+      <h1>Estimates, with less typing.</h1>
+      <p class="lead">The estimator jots down notes. The AI turns them into a tidy proposal draft and points out what’s missing. <strong>A person sets every price</strong> and checks every line before anything goes out.</p>
+      <p class="humble">This is my guess at how it could work. I’d want to see how your estimates are done today, and which software you use, before building anything real.</p>
+    </div>
+
+    <div class="est-layout">
+      <section class="job-list" aria-labelledby="jobs-title">
+        <h2 id="jobs-title" class="small-label">ESTIMATES IN PROGRESS</h2>
+        <ul id="jobs"></ul>
+      </section>
+
+      <section id="job" class="job-detail" aria-labelledby="job-title" hidden>
+        <div class="job-head">
+          <p class="job-meta"><span id="job-kind"></span> · <span id="job-place"></span> · <span id="job-visit"></span></p>
+          <h2 id="job-title" tabindex="-1"></h2>
+          <p id="job-customer" class="job-customer"></p>
+          <p class="job-links"><span id="job-status" class="status-pill"></span><span id="job-source"></span></p>
+        </div>
+
+        <section class="step" aria-labelledby="step-notes">
+          <h3 id="step-notes"><span class="step-num" aria-hidden="true">1</span>The estimator’s notes</h3>
+          <p class="step-help">Quick notes from the site visit, the way someone might jot them down.</p>
+          <ul id="job-notes" class="notes-card"></ul>
+        </section>
+
+        <section class="step" aria-labelledby="step-flags">
+          <h3 id="step-flags"><span class="step-num" aria-hidden="true">2</span>What the AI noticed</h3>
+          <p class="step-help">Things that look missing or unclear in the notes. A person decides what to do with each one.</p>
+          <ul id="job-flags" class="flag-list"></ul>
+        </section>
+
+        <section class="step" aria-labelledby="step-draft">
+          <h3 id="step-draft"><span class="step-num" aria-hidden="true">3</span>Proposal draft</h3>
+          <p class="step-help" id="draft-help">Written by the AI from the notes above. Change anything you like. Words in [brackets] still need a decision.</p>
+          <label for="f-draft" class="sr-only">Proposal draft</label>
+          <textarea id="f-draft" rows="18" maxlength="20000" aria-describedby="draft-help"></textarea>
+          <div class="draft-tools"><span id="draft-state" class="field-help"></span><button type="button" class="text-button" id="restore">Restore the AI’s draft</button></div>
+          <details class="original"><summary>See the AI’s original draft</summary><pre id="original-draft"></pre></details>
+        </section>
+
+        <section class="step" aria-labelledby="step-prices">
+          <h3 id="step-prices"><span class="step-num" aria-hidden="true">4</span>Prices, set by a person</h3>
+          <p class="step-help" id="price-help">The AI never fills these in. Type 0 for anything that isn’t part of this job.</p>
+          <div id="price-lines" class="price-lines"></div>
+          <p class="price-total"><span>Total</span><strong id="price-total">—</strong></p>
+          <p id="price-error" class="form-error" role="alert" hidden></p>
+        </section>
+
+        <section class="step" aria-labelledby="step-check">
+          <h3 id="step-check"><span class="step-num" aria-hidden="true">5</span>Before it goes out</h3>
+          <fieldset class="checks"><legend class="sr-only">Checks before approving</legend>
+            <label><input type="checkbox" data-check="read"> I read every line of the proposal.</label>
+            <label><input type="checkbox" data-check="flags"> I dealt with what the AI noticed, and nothing is left in [brackets].</label>
+            <label><input type="checkbox" data-check="prices"> I set the prices myself.</label>
+          </fieldset>
+          <p id="approve-why" class="field-help" role="status"></p>
+          <div class="actions">
+            <button type="button" class="button primary" id="approve">Approve the proposal</button>
+            <button type="button" class="button secondary" id="print">Print or save as PDF</button>
+          </div>
+          <div id="approved-box" class="approved-box" hidden>
+            <p><strong>Approved. Nothing was sent.</strong> In a working setup, the next step would be a follow-up in the office inbox: “Check in about the estimate,” for the estimator, about a week later.</p>
+            <p id="job-after"></p>
+          </div>
+        </section>
+      </section>
+    </div>
+
+    <section class="how" aria-labelledby="how-title">
+      <h2 id="how-title">How this example works</h2>
+      <ul>
+        <li>Each job starts from a few made-up notes. Three of them began as requests in the <a href="dashboard.html">office inbox</a>.</li>
+        <li>An AI model (Claude) wrote each draft and list of things to check ahead of time. They are saved here, so nothing is generated while you watch.</li>
+        <li>These drafts have not been tested the way the inbox sorting was. In real use, every draft would be checked by the estimator, and the AI would never see or suggest prices.</li>
+        <li>Your edits, prices, and approvals stay in this browser only. “Reset example” brings back the originals.</li>
+      </ul>
+    </section>
+  </main>
+
+  <section id="print-sheet" class="print-sheet" aria-hidden="true"></section>
+
+  <dialog id="reset-dialog" class="reset-dialog" aria-labelledby="reset-title"><h2 id="reset-title">Reset the example estimates?</h2><p>This clears your edits, prices, and approvals and brings back the AI’s original drafts.</p><div class="actions"><button type="button" class="button secondary" id="reset-cancel">Keep my changes</button><button type="button" class="button primary" id="reset-confirm">Reset</button></div></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <noscript><p class="noscript-note">This example needs JavaScript. <a href="index.html#ai-pilot">Return to the proposal</a>.</p></noscript>
+</body>
+</html>
