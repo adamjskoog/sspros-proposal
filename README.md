@@ -70,4 +70,4 @@ The tracked inquiries and outputs are fictional development fixtures. New evalua
 
 ## Publication
 
-The inbox redesign was published on December 19, 2026 (pull request #1). Manual accessibility checks and a content review remain open; make any fixes as follow-up changes. GitHub Pages is configured to serve the repository's `main` branch root; committing and pushing affects the published copy. Keep the unchanged historical run in `eval/results/` as evidence, and keep `regraded.json` distinct from newly generated runs.
+The inbox redesign was published on December 19, 2026 (pull request #1), followed the same day by the estimate helper (#3), cost framing (#4, #5) and the estimator research plan and kit (#6). Manual accessibility checks and a content review remain open for both the inbox and the estimator pages; make any fixes as follow-up changes. GitHub Pages is configured to serve the repository's `main` branch root; committing and pushing affects the published copy. Keep the unchanged historical run in `eval/results/` as evidence, and keep `regraded.json` distinct from newly generated runs.

@@ -12,6 +12,8 @@ A research synthesis review led to clearer required-field credit (unnecessary ab
 
 Integration validation against the updated `main`: 54/54 Node tests passed; content checks passed for 11 HTML pages and existing document/office-kit integrity; the rebuilt estimator ZIP passed its content checks; and browser checks passed at all five viewports with both estimator pages included.
 
+Published on December 19, 2026, through pull request #6 (merge commit `c2f7b6f`). The GitHub Pages deployment succeeded, and `estimator-plan.html`, `estimate.html` and `downloads/sspros-estimator-kit.zip` return HTTP 200 on the live site; their rendering was not rechecked after deployment. Still open: a content review of the report and kit, plus manual keyboard and screen-reader checks.
+
 ## Earlier: pay shown with costs, and the estimate helper (December 19, 2026, branch `worktree-pay-in-costs`)
 
 - "What it costs" now leads with Adam's pay, $22.50 an hour, with example monthly totals. The AI tools (now $100–$200 a month) are described as on top of pay. The In short box (hero hash updated on purpose), brief, role summary, and details note match. PDFs were rebuilt and inspected: the brief is still 3 pages and the role summary 2.
