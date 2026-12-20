@@ -2,7 +2,7 @@
 
 ## Latest: pay shown with costs, and the estimate helper (December 19, 2026, branch `worktree-pay-in-costs`)
 
-- "What it costs" now leads with Adam's pay, $22.50 an hour, with example monthly totals. The AI tools ($120–$400 a month) are described as on top of pay. The In short box (hero hash updated on purpose), brief, role summary, and details note match. PDFs were rebuilt and inspected: the brief is still 3 pages and the role summary 2.
+- "What it costs" now leads with Adam's pay, $22.50 an hour, with example monthly totals. The AI tools (now $100–$200 a month) are described as on top of pay. The In short box (hero hash updated on purpose), brief, role summary, and details note match. PDFs were rebuilt and inspected: the brief is still 3 pages and the role summary 2.
 - New `estimate.html` example: notes, AI-noticed flags, an editable draft with the original kept, prices entered only by a person, checks, approval that sends nothing (and is cleared by any later change), and print. Three jobs link back to inbox requests C26, C01, and E1; the fourth links forward to E2. Section 03, the inbox sidebar, the brief, and the role summary point to it.
 - Verification: 54/54 Node tests; content checks pass except the ZIP comparison in this worktree, which fails only because Git checked out the office-kit files with CRLF line endings (the repository copies are LF); `npm run test:browser` passed at five viewports, including the new page; a scripted Chromium run approved and printed an estimate with no console errors, and screenshots were reviewed at 1440px and 390px. The estimate drafts are not formally tested.
 

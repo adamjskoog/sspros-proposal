@@ -2,7 +2,7 @@
   'use strict';
   const bounds = {
     requests: [0, 1000], manual: [0, 120], assisted: [0, 120],
-    maintenance: [0, 200], setup: [0, 1000], rate: [0, 500], tools: [0, 400]
+    maintenance: [0, 200], setup: [0, 1000], rate: [0, 500], tools: [0, 200]
   };
   function estimate(values) {
     for (const [name, [min, max]] of Object.entries(bounds)) {

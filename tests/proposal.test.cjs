@@ -6,7 +6,7 @@ const { JSDOM } = require('jsdom');
 const { estimate } = require('../value.js');
 const root = path.join(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
-const base = { requests: 20, manual: 10, assisted: 6, maintenance: 1, setup: 8, rate: 30, tools: 400 };
+const base = { requests: 20, manual: 10, assisted: 6, maintenance: 1, setup: 8, rate: 30, tools: 200 };
 const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} != ${expected}`);
 function open({ page = 'index.html', url = 'https://example.test/proposal/' } = {}) {
   const dom = new JSDOM(read(page), { runScripts: 'outside-only', url });
@@ -24,11 +24,11 @@ test('worksheet includes review, monthly maintenance, first-month setup and tool
   close(result.hours, 43 / 9);
   close(result.firstMonth, -29 / 9);
   close(result.capacity, 430 / 3);
-  close(result.netValue, -770 / 3);
+  close(result.netValue, -170 / 3);
 });
 
 test('zero volume retains overhead and assisted work can take longer', () => {
-  assert.deepEqual(estimate({ ...base, requests: 0 }), { hours: -1, firstMonth: -9, capacity: -30, netValue: -430 });
+  assert.deepEqual(estimate({ ...base, requests: 0 }), { hours: -1, firstMonth: -9, capacity: -30, netValue: -230 });
   assert.ok(estimate({ ...base, assisted: 12 }).hours < -1);
 });
 
@@ -36,7 +36,7 @@ test('worksheet rejects blank, absent, non-finite and out-of-range values', () =
   for (const value of [undefined, null, '', '20', NaN, Infinity, -1, 1001]) {
     assert.equal(estimate({ ...base, requests: value }), null);
   }
-  assert.equal(estimate({ ...base, tools: 401 }), null);
+  assert.equal(estimate({ ...base, tools: 201 }), null);
   assert.equal(estimate({ ...base, rate: 501 }), null);
   assert.ok(estimate({ ...base, tools: 0, setup: 0 }));
 });
