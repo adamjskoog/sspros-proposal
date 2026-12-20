@@ -585,3 +585,14 @@ input[type="range"] { width: 100%; accent-color: var(--forest); margin: .75rem 0
 .tool-bills h3 { font-size: 1.35rem; }
 .tool-plans { margin: 1rem 0; }
 .tool-plans li { color: var(--muted); }
+.method-steps { margin-bottom: 0; }
+.evidence { margin-top: 3rem; }
+.work-options { margin-top: 0; }
+.work-options .cost-box { display: flex; flex-direction: column; }
+.work-options .plain-list { margin: 1rem 0; }
+.work-options .section-note { margin-top: auto; padding-top: .5rem; }
+.tool-details { margin-top: 1rem; }
+.tool-details summary { cursor: pointer; font-weight: 600; color: var(--forest); }
+.tool-details summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.about-background { color: var(--muted); max-width: 55ch; }
+.hero h1 em { white-space: nowrap; }
