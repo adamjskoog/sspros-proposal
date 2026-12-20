@@ -15,6 +15,9 @@ Open `index.html`, or serve this directory with `python -m http.server 8000 --bi
 - `role-summary.html` and its PDF: the two-page role summary.
 - `website-review.html` and its PDF: the six-page research appendix with 38 ideas.
 - `downloads/office-kit/START-HERE.html`: three routines, workbook, fictional examples, CSV alternatives, and four editable message drafts.
+- `estimator-plan.html`: the December 19 research add-on, proposed 30-day estimator-assistance pilot, fictional worked example, and downloadable kit. It is an optional next assignment, not an approved company workflow. The full report is [docs/estimator-research.md](docs/estimator-research.md); all 19 sources and limitations are in `downloads/estimator-kit/source-register.csv`.
+
+The estimator add-on separates public evidence from proposed targets and unknown company inputs. Rebuild its nine-file ZIP with `python tools/build-estimator-kit.py`; this checks CSV structure, blank templates and exact archive contents. Completed company records must stay in approved private storage outside this public repository. The standalone page has its own print layout. The earlier summary PDFs remain summaries of the original starting assignment and do not include this optional add-on.
 
 The dashboard keeps original saved AI answers separate from editable working drafts. Other channel records are written examples; newly typed messages use local keyword rules rather than a new AI call. Approval does not send a reply, and a callback does not close an unresolved request. The revised automatic checks pass 39/40 fictional cases; one unsupported form-metadata claim fails. A passing pattern check is not a semantic or safety certification. See [evaluation instructions](eval/README.md).
 
